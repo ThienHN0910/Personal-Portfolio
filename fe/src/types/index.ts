@@ -4,6 +4,7 @@ export interface Project {
   description: string
   context?: string
   duration?: string
+  status?: string
   priority?: number
   categories: string[]
   technologies: string[]
@@ -26,6 +27,8 @@ export interface BlogPost {
   tags: string[]
   published: boolean
   slug?: string
+  readTimeMinutes?: number
+  wordCount?: number
   createdAt?: string
   updatedAt?: string
 }

@@ -110,6 +110,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useSpotlight } from '@/composables/useSpotlight'
 import { use3DTilt } from '@/composables/use3DTilt'
+import { getReadTimeMinutes } from '@/utils/readingTime'
 import type { BlogPost } from '@/types'
 
 const { handleSpotlightMove } = useSpotlight()
@@ -142,9 +143,7 @@ const mediaClass = computed(() => {
 })
 
 const estimatedReadTime = computed(() => {
-  const content = props.post.content || props.post.excerpt || ''
-  const words = content.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length
-  const minutes = Math.max(1, Math.ceil(words / 200))
+  const minutes = getReadTimeMinutes(props.post.content, props.post.readTimeMinutes)
   return `${minutes} min read`
 })
 

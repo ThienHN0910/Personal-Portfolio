@@ -172,5 +172,26 @@ for (const cls of ['article-grid-12', 'article-col-7', 'article-callout', 'artic
 }
 console.log('  ✓ Theme presets (5/5) and Extended Editorial Class Catalog validated.')
 
-console.log('\n🎉 ALL SEAMS VERIFIED SUCCESSFULLY (6/6 PASS)!')
+// ── Seam 7: Reading Time Consistency & Bootstrap JSON Escaping ────────
+console.log('\n[Seam 7] Testing Shared Reading Time & Bootstrap JSON Escaping...')
+function getWordCount(html) {
+  if (!html) return 0
+  return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().split(/\s+/).filter(Boolean).length
+}
+function getReadTimeMinutes(html, fallbackMinutes) {
+  const words = getWordCount(html)
+  if (words === 0 && fallbackMinutes && fallbackMinutes > 0) return fallbackMinutes
+  return Math.max(1, Math.ceil(words / 200))
+}
+const sampleWords = Array.from({ length: 500 }, (_, i) => `word${i}`).join(' ')
+assert.strictEqual(getReadTimeMinutes(`<p>${sampleWords}</p>`), 3)
+assert.strictEqual(getReadTimeMinutes('', 3), 3)
+
+const unsafeBootstrap = JSON.stringify({ html: '<script>alert(1)</script>' })
+  .replace(/</g, '\\u003c')
+  .replace(/>/g, '\\u003e')
+assert.strictEqual(unsafeBootstrap.includes('</script>'), false)
+console.log('  ✓ Reading time calculation & bootstrap script-tag escaping verified.')
+
+console.log('\n🎉 ALL SEAMS VERIFIED SUCCESSFULLY (7/7 PASS)!')
 

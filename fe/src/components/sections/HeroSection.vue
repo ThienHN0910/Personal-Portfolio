@@ -11,10 +11,10 @@
             <div class="flex items-center justify-between gap-4">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-bone border border-stroke text-[11px] font-mono text-ink-secondary">
                 <span class="w-2 h-2 rounded-full bg-pastel-green-text animate-pulse-soft"></span>
-                <span>Hồ Ngọc Thiện · Full Stack Engineer</span>
+                <span>{{ aboutStore.aboutData?.name || 'Hồ Ngọc Thiện' }} · {{ aboutStore.aboutData?.title || 'Fresher / Junior Full-Stack Developer' }}</span>
               </div>
               <span class="hidden sm:inline-block font-mono text-[10px] text-ink-tertiary uppercase tracking-widest tabular-nums">
-                Archive · 2026
+                FPT University · 2027
               </span>
             </div>
 
@@ -22,15 +22,15 @@
             <div class="space-y-4 max-w-2xl">
               <h1 ref="headingRef" class="font-serif text-5xl sm:text-6xl lg:text-7xl font-light tracking-[-0.035em] leading-[1.04] text-ink text-balance">
                 <span class="hero-split-line block">
-                  {{ data.heroTitle || 'Designing scalable systems' }}
+                  {{ data.heroTitle || "Hi there, I'm Thiện" }}
                 </span>
                 <span class="hero-split-line block italic text-ink-secondary mt-1">
-                  {{ data.heroSubtitle || 'with architectural precision.' }}
+                  {{ data.heroSubtitle || 'Fresher / Junior Full-Stack Developer' }}
                 </span>
               </h1>
 
               <p ref="descRef" class="text-base sm:text-lg text-ink-secondary leading-relaxed font-sans font-light max-w-xl">
-                {{ data.heroDescription || 'Full Stack Software Engineer building high-performance web platforms, distributed systems, and tactile frontend experiences with Vue 3 and TypeScript.' }}
+                {{ data.heroDescription || 'Final-year Software Engineering student at FPT University (graduating Feb 2027), seeking a Fresher / Junior Full-Stack Developer role. Experienced across .NET 8, Vue 3, TypeScript, Node.js, PostgreSQL, MongoDB, and Docker.' }}
               </p>
             </div>
 
@@ -101,10 +101,11 @@
                 data-cursor-label="Hi"
               >
                 <img
-                  v-if="data.profileImage"
-                  :src="data.profileImage"
+                  v-if="portraitSrc"
+                  :src="portraitSrc"
                   alt="Hồ Ngọc Thiện"
                   class="w-full h-full object-cover grayscale-[12%] group-hover:grayscale-0 transition-all duration-700"
+                  @error="handlePortraitError"
                 />
                 <div v-else class="w-full h-full flex flex-col items-center justify-center gap-3 bg-bone">
                   <div class="w-16 h-16 rounded-2xl bg-surface border border-stroke flex items-center justify-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]">
@@ -117,7 +118,7 @@
               <!-- Floating Ambient Pill -->
               <div class="absolute -bottom-2.5 -right-2 px-3 py-1 rounded-full bg-surface/95 border border-stroke/90 shadow-island backdrop-blur-md text-[10px] font-mono text-ink flex items-center gap-1.5 animate-float z-10 pointer-events-none">
                 <span class="w-1.5 h-1.5 rounded-full bg-pastel-blue-text"></span>
-                <span>Full-Stack &amp; Arch</span>
+                <span>.NET 8 · Vue 3 · TS</span>
               </div>
             </div>
 
@@ -127,16 +128,16 @@
                 <span class="text-ink-tertiary uppercase tracking-wider text-[10px]">Availability</span>
                 <span class="flex items-center gap-1.5 text-pastel-green-text font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-pastel-green-text animate-pulse-soft"></span>
-                  Open for new contracts
+                  {{ aboutStore.aboutData?.availabilityStatus || 'Open to Fresher / Junior Roles' }}
                 </span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-ink-tertiary uppercase tracking-wider text-[10px]">Location</span>
-                <span class="text-ink-secondary">Vietnam · UTC+7 (Remote)</span>
+                <span class="text-ink-secondary">{{ aboutStore.aboutData?.telemetry?.location || 'Da Nang, Vietnam' }} · UTC+7</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-ink-tertiary uppercase tracking-wider text-[10px]">Primary Focus</span>
-                <span class="text-ink font-medium">Vue 3 · TypeScript · Node.js</span>
+                <span class="text-ink font-medium">{{ aboutStore.aboutData?.telemetry?.focus || '.NET 8 · Vue 3 · TypeScript' }}</span>
               </div>
             </div>
 
@@ -149,12 +150,40 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 import gsap from 'gsap'
+import { useAboutStore } from '@/stores/about'
 import { useSpotlight } from '@/composables/useSpotlight'
 import { use3DTilt } from '@/composables/use3DTilt'
 
-defineProps<{ data: any }>()
+const props = defineProps<{ data: any }>()
+const aboutStore = useAboutStore()
+
+const primaryFailed = ref(false)
+const fallbackFailed = ref(false)
+
+watch(
+  () => props.data?.profileImage,
+  () => {
+    primaryFailed.value = false
+  },
+)
+
+const portraitSrc = computed(() => {
+  const primary = props.data?.profileImage?.trim()
+  const fallback = aboutStore.aboutData?.avatarUrl?.trim()
+  if (primary && !primaryFailed.value) return primary
+  if (fallback && !fallbackFailed.value) return fallback
+  return ''
+})
+
+function handlePortraitError() {
+  if (props.data?.profileImage?.trim() && !primaryFailed.value) {
+    primaryFailed.value = true
+  } else {
+    fallbackFailed.value = true
+  }
+}
 
 const sectionEl = ref<HTMLElement | null>(null)
 const headingRef = ref<HTMLElement | null>(null)
@@ -174,7 +203,7 @@ function onRightCardMouseLeave(e: MouseEvent) {
   handleTiltLeave(e)
 }
 
-const techPills = ['Vue 3', 'TypeScript', 'Node.js', 'Vite', 'Tailwind CSS', 'System Architecture', 'REST APIs']
+const techPills = ['.NET 8', 'Vue 3', 'TypeScript', 'Node.js', 'PostgreSQL', 'MongoDB', 'Docker']
 
 function handleMagneticMove(e: MouseEvent) {
   const target = e.currentTarget as HTMLElement

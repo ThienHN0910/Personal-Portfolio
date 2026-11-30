@@ -17,7 +17,7 @@
           </RouterLink>
 
           <p class="text-sm text-ink-secondary leading-relaxed max-w-sm font-light">
-            {{ brandDescription || 'Full Stack Software Engineer focused on high-performance web applications and scalable software architecture.' }}
+            {{ brandDescription }}
           </p>
 
           <!-- Social icons — double-bezel small circles -->

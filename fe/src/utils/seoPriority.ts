@@ -2,16 +2,17 @@ import type { AboutData, BlogPost, HomeData, Project } from '@/types'
 import type { SeoMetaInput } from '@/utils/seo'
 
 const DEFAULT_HOME_DESCRIPTION =
-  'Portfolio of ThienHN featuring selected projects, technical profile, and latest updates.'
+  'Portfolio of Hồ Ngọc Thiện (ThienHN), Fresher / Junior Full-Stack Developer (.NET 8, Vue 3, TypeScript, Node.js, Docker) featuring 12 case studies and 11 technical articles.'
 const DEFAULT_ABOUT_DESCRIPTION =
-  'Learn more about ThienHN, work experience, skills, education, and certifications.'
+  'Engineering background, FPT University Software Engineering education (GPA 3.1/4.0), internships, contract work, and technical skill matrix of Hồ Ngọc Thiện.'
 const DEFAULT_PROJECTS_DESCRIPTION =
-  'Explore portfolio projects including live demos, source code, and technical details.'
+  'Browse 12 full-stack case studies by Hồ Ngọc Thiện including ACVIS (DevSecOps SAST/DAST), FPT Innovation-lab, G-Ops Hub, Telegram Dev Assistant Bot, and Template-P.'
 const DEFAULT_BLOG_DESCRIPTION =
-  'Read blog posts about web development, software engineering, and implementation notes.'
+  'Read 11 technical articles by Hồ Ngọc Thiện covering ACVIS architecture, .NET 8 CQRS, JWT security, Telegram vs Facebook bots, and AI coding workflows.'
 const DEFAULT_CONTACT_DESCRIPTION =
-  'Send a message for collaboration, freelance work, or technical discussion.'
-const DEFAULT_CV_DESCRIPTION = 'View and download the latest CV of ThienHN.'
+  'Contact Hồ Ngọc Thiện (contact@thienhn.io.vn) for Fresher / Junior Full-Stack Developer opportunities, freelance web development, or technical collaboration.'
+const DEFAULT_CV_DESCRIPTION =
+  'Interactive PDF viewer and download for the Curriculum Vitae of Hồ Ngọc Thiện — Fresher / Junior Full-Stack Developer (.NET 8, Vue 3, TypeScript).'
 
 type SeoContext = {
   home?: HomeData | null
@@ -81,13 +82,12 @@ export function getHomeSeoMeta(context: SeoContext): SeoMetaInput {
   const featuredProject = getFeaturedProject(projects)
   const latestPost = posts[0]
 
-  const description = pickFirst(
-    context.home?.heroDescription,
-    context.about?.bio,
-    latestPost?.excerpt,
-    latestPost?.content,
-    featuredProject?.description,
-  ) || DEFAULT_HOME_DESCRIPTION
+  const projectCount = projects.length || 12
+  const postCount = posts.length || 11
+  const description =
+    projects.length || posts.length
+      ? `Portfolio of Hồ Ngọc Thiện (ThienHN) — Fresher / Junior Full-Stack Developer (.NET 8, Vue 3, TypeScript, Docker). Explore ${projectCount} case studies and ${postCount} technical articles.`
+      : DEFAULT_HOME_DESCRIPTION
 
   const image = pickFirstImage(
     context.home?.profileImage,
@@ -109,13 +109,12 @@ export function getAboutSeoMeta(context: SeoContext): SeoMetaInput {
   const featuredProject = getFeaturedProject(context.projects || [])
   const latestPost = getPublishedPosts(context.posts || [])[0]
 
-  const description = pickFirst(
-    context.about?.bio,
-    context.about?.experience?.[0]?.description,
-    context.home?.heroDescription,
-    latestPost?.excerpt,
-    featuredProject?.description,
-  ) || DEFAULT_ABOUT_DESCRIPTION
+  const expCount = context.about?.experience?.length || 3
+  const certCount = context.about?.licensesCertifications?.length || 7
+  const description =
+    context.about?.experience?.length
+      ? `Background of Hồ Ngọc Thiện: FPT University SE student (GPA 3.1/4.0, graduating Feb 2027), ${expCount} work experiences (FPT Software, FPT University, DIGIFNB), and ${certCount} certifications.`
+      : DEFAULT_ABOUT_DESCRIPTION
 
   const image = pickFirstImage(
     context.about?.avatarUrl,
@@ -124,7 +123,7 @@ export function getAboutSeoMeta(context: SeoContext): SeoMetaInput {
     latestPost?.coverImage,
   )
 
-  const title = context.about?.name ? `${context.about.name} - About` : 'About'
+  const title = context.about?.name ? `About ${context.about.name}` : 'About'
 
   return {
     title,
@@ -138,18 +137,11 @@ export function getProjectsSeoMeta(context: SeoContext): SeoMetaInput {
   const projects = context.projects || []
   const featuredProject = getFeaturedProject(projects)
   const latestPost = getPublishedPosts(context.posts || [])[0]
-  const technologies = summarizeKeywords(projects.flatMap((project) => project.technologies || []), 4)
+  const technologies = summarizeKeywords(projects.flatMap((project) => project.technologies || []), 5)
 
-  const dynamicSummary = projects.length
-    ? `Explore ${projects.length} projects${technologies ? ` built with ${technologies}` : ''}.`
-    : ''
-
-  const description = pickFirst(
-    featuredProject?.description,
-    dynamicSummary,
-    context.home?.heroDescription,
-    context.about?.bio,
-  ) || DEFAULT_PROJECTS_DESCRIPTION
+  const description = projects.length
+    ? `Explore ${projects.length} full-stack case studies by Hồ Ngọc Thiện${technologies ? ` built with ${technologies}` : ''}, including ACVIS, Innovation-lab, G-Ops Hub, and Dev Assistant Bot.`
+    : DEFAULT_PROJECTS_DESCRIPTION
 
   const image = pickFirstImage(
     featuredProject?.imageUrl,
@@ -160,7 +152,7 @@ export function getProjectsSeoMeta(context: SeoContext): SeoMetaInput {
   )
 
   return {
-    title: 'Projects',
+    title: 'Case Studies',
     description,
     image,
     type: 'website',
@@ -184,16 +176,11 @@ export function getBlogSeoMeta(context: SeoContext): SeoMetaInput {
   const posts = getPublishedPosts(context.posts || [])
   const latestPost = posts[0]
   const featuredProject = getFeaturedProject(context.projects || [])
-  const tags = summarizeKeywords(posts.flatMap((post) => post.tags || []), 4)
-  const dynamicSummary = posts.length ? `Browse ${posts.length} blog posts${tags ? ` about ${tags}` : ''}.` : ''
+  const tags = summarizeKeywords(posts.flatMap((post) => post.tags || []), 5)
 
-  const description = pickFirst(
-    latestPost?.excerpt,
-    latestPost?.content,
-    dynamicSummary,
-    featuredProject?.description,
-    context.home?.heroDescription,
-  ) || DEFAULT_BLOG_DESCRIPTION
+  const description = posts.length
+    ? `Browse ${posts.length} technical articles by Hồ Ngọc Thiện${tags ? ` covering ${tags}` : ''} and real-world full-stack engineering notes.`
+    : DEFAULT_BLOG_DESCRIPTION
 
   const image = pickFirstImage(
     latestPost?.coverImage,
@@ -204,7 +191,7 @@ export function getBlogSeoMeta(context: SeoContext): SeoMetaInput {
   )
 
   return {
-    title: 'Blog',
+    title: 'Technical Articles',
     description,
     image,
     type: 'website',
@@ -220,18 +207,13 @@ export function getBlogDetailSeoMeta(post: BlogPost): SeoMetaInput {
     description,
     image,
     type: 'article',
+    datePublished: post.createdAt,
+    dateModified: post.updatedAt || post.createdAt,
   }
 }
 
 export function getContactSeoMeta(context: SeoContext): SeoMetaInput {
-  const contactInfo = context.about?.contactInfo
-  const contactHints = [contactInfo?.email, contactInfo?.phone, contactInfo?.location].filter(Boolean).join(' | ')
-
-  const description = pickFirst(
-    context.about?.bio,
-    context.home?.heroDescription,
-    contactHints,
-  ) || DEFAULT_CONTACT_DESCRIPTION
+  const description = DEFAULT_CONTACT_DESCRIPTION
 
   const image = pickFirstImage(
     context.about?.avatarUrl,
@@ -249,14 +231,10 @@ export function getContactSeoMeta(context: SeoContext): SeoMetaInput {
 }
 
 export function getCvSeoMeta(context: SeoContext): SeoMetaInput {
-  const personName = compactText(context.about?.name)
-  const title = personName ? `${personName} CV` : 'CV'
+  const personName = compactText(context.about?.name) || 'Hồ Ngọc Thiện'
+  const title = `${personName} — Curriculum Vitae`
 
-  const description = pickFirst(
-    context.about?.title ? `${context.about.title} - Curriculum Vitae.` : '',
-    context.about?.bio,
-    context.home?.heroDescription,
-  ) || DEFAULT_CV_DESCRIPTION
+  const description = DEFAULT_CV_DESCRIPTION
 
   const image = pickFirstImage(
     context.about?.avatarUrl,

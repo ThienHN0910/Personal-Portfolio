@@ -1,6 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useBlogStore } from '@/stores/blog'
+import { useProjectsStore } from '@/stores/projects'
 import { applySeo, type SeoMetaInput } from '@/utils/seo'
+import { getBlogDetailSeoMeta, getProjectDetailSeoMeta } from '@/utils/seoPriority'
 
 type RouteSeoMeta = Pick<SeoMetaInput, 'title' | 'description' | 'keywords' | 'image' | 'type' | 'noindex'>
 
@@ -14,7 +17,7 @@ const router = createRouter({
       meta: {
         seo: {
           title: 'Home',
-          description: 'Portfolio of ThienHN featuring selected projects, technical profile, and latest updates.',
+          description: 'Portfolio of Hồ Ngọc Thiện (ThienHN) — Fresher / Junior Full-Stack Developer (.NET 8, Vue 3, TypeScript, Node.js, Docker).',
         } satisfies RouteSeoMeta,
       },
     },
@@ -24,8 +27,8 @@ const router = createRouter({
       component: () => import('@/views/AboutView.vue'),
       meta: {
         seo: {
-          title: 'About',
-          description: 'Learn more about ThienHN, work experience, skills, education, and certifications.',
+          title: 'About Hồ Ngọc Thiện',
+          description: 'Background of Hồ Ngọc Thiện: FPT University SE student (GPA 3.1/4.0, graduating Feb 2027), internships, contract work, and technical skills.',
         } satisfies RouteSeoMeta,
       },
     },
@@ -35,8 +38,8 @@ const router = createRouter({
       component: () => import('@/views/CvViewerView.vue'),
       meta: {
         seo: {
-          title: 'CV',
-          description: 'View and download the latest CV of ThienHN.',
+          title: 'Hồ Ngọc Thiện — Curriculum Vitae',
+          description: 'Interactive PDF viewer and download for the Curriculum Vitae of Hồ Ngọc Thiện — Fresher / Junior Full-Stack Developer.',
         } satisfies RouteSeoMeta,
       },
     },
@@ -46,8 +49,8 @@ const router = createRouter({
       component: () => import('@/views/ProjectsView.vue'),
       meta: {
         seo: {
-          title: 'Projects',
-          description: 'Explore portfolio projects including live demos, source code, and technical details.',
+          title: 'Case Studies',
+          description: 'Explore 12 full-stack case studies by Hồ Ngọc Thiện including ACVIS (DevSecOps SAST/DAST), Innovation-lab, G-Ops Hub, and Dev Assistant Bot.',
         } satisfies RouteSeoMeta,
       },
     },
@@ -57,8 +60,8 @@ const router = createRouter({
       component: () => import('@/views/ProjectDetailView.vue'),
       meta: {
         seo: {
-          title: 'Project Detail',
-          description: 'Detailed case study with technologies and links for this project.',
+          title: 'Case Study',
+          description: 'Detailed full-stack case study with architecture notes, technologies, and repository links.',
           type: 'article',
         } satisfies RouteSeoMeta,
       },
@@ -69,8 +72,8 @@ const router = createRouter({
       component: () => import('@/views/BlogView.vue'),
       meta: {
         seo: {
-          title: 'Blog',
-          description: 'Read blog posts about web development, software engineering, and implementation notes.',
+          title: 'Technical Articles',
+          description: 'Read 11 technical articles by Hồ Ngọc Thiện covering ACVIS, .NET 8 CQRS, JWT security, Telegram vs Facebook bots, and AI workflows.',
         } satisfies RouteSeoMeta,
       },
     },
@@ -80,8 +83,8 @@ const router = createRouter({
       component: () => import('@/views/BlogPostView.vue'),
       meta: {
         seo: {
-          title: 'Blog Post',
-          description: 'In-depth technical article from the portfolio blog.',
+          title: 'Technical Article',
+          description: 'In-depth technical article by Hồ Ngọc Thiện.',
           type: 'article',
         } satisfies RouteSeoMeta,
       },
@@ -93,7 +96,7 @@ const router = createRouter({
       meta: {
         seo: {
           title: 'Contact',
-          description: 'Send a message for collaboration, freelance work, or technical discussion.',
+          description: 'Contact Hồ Ngọc Thiện (contact@thienhn.io.vn) for Fresher / Junior Full-Stack Developer roles, freelance projects, or collaboration.',
         } satisfies RouteSeoMeta,
       },
     },
@@ -104,7 +107,7 @@ const router = createRouter({
       meta: {
         seo: {
           title: 'Privacy Policy',
-          description: 'Privacy policy and data protection guidelines.',
+          description: 'Privacy policy and telemetry data protection terms for the portfolio of Hồ Ngọc Thiện (ThienHN).',
         } satisfies RouteSeoMeta,
       },
     },
@@ -216,10 +219,28 @@ router.beforeEach((to, _from, next) => {
 
 router.afterEach((to) => {
   const routeSeo = (to.meta.seo || {}) as RouteSeoMeta
-  applySeo({
-    ...routeSeo,
-    url: to.path,
-  })
+  const slugParam = typeof to.params.slug === 'string' ? to.params.slug : ''
+
+  if (to.name === 'project-detail' && slugParam) {
+    const cached = useProjectsStore().getCachedProject(slugParam)
+    if (cached) {
+      applySeo({ ...getProjectDetailSeoMeta(cached), url: to.path })
+    } else if (!document.title || document.title === 'Hồ Ngọc Thiện (ThienHN) - Portfolio') {
+      applySeo({ ...routeSeo, title: slugParam.replace(/-/g, ' '), url: to.path })
+    }
+  } else if (to.name === 'blog-post' && slugParam) {
+    const cached = useBlogStore().getCachedPost(slugParam)
+    if (cached) {
+      applySeo({ ...getBlogDetailSeoMeta(cached), url: to.path })
+    } else if (!document.title || document.title === 'Hồ Ngọc Thiện (ThienHN) - Portfolio') {
+      applySeo({ ...routeSeo, title: slugParam.replace(/-/g, ' '), url: to.path })
+    }
+  } else {
+    applySeo({
+      ...routeSeo,
+      url: to.path,
+    })
+  }
 
   if (!to.path.startsWith('/admin') && !to.path.startsWith('/auth/callback')) {
     const queryFrom = typeof to.query.from === 'string' ? to.query.from.trim() : ''

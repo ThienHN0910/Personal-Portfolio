@@ -160,13 +160,13 @@
                   </h3>
 
                   <p class="text-sm sm:text-base text-ink-secondary leading-relaxed font-light max-w-md">
-                    In-depth case studies of production-grade platforms, full-stack tools, and distributed applications.
+                    Detailed case studies of full-stack web applications, DevSecOps tooling, and university capstone systems.
                   </p>
                 </div>
 
                 <div class="pt-4 border-t border-stroke flex items-center justify-between font-mono text-xs text-ink-tertiary">
-                  <span>Vue 3 · TypeScript · Node.js</span>
-                  <span class="text-ink-secondary group-hover:text-ink transition-colors">Browse 10+ Projects →</span>
+                  <span>.NET 8 · Vue 3 · TypeScript</span>
+                  <span class="text-ink-secondary group-hover:text-ink transition-colors">Browse {{ projectsStore.projects.length || 12 }} Case Studies →</span>
                 </div>
               </div>
             </RouterLink>
@@ -286,7 +286,7 @@
                   </h3>
 
                   <p class="text-sm text-ink-secondary leading-relaxed font-light">
-                    Direct channel for architecture consulting, freelance projects, and full-time inquiries.
+                    Direct channel for junior/fresher full-stack roles, freelance collaboration, and technical inquiries.
                   </p>
                 </div>
 
@@ -315,10 +315,10 @@
               Engineering Inquiries
             </span>
             <h2 class="font-serif text-3xl sm:text-4xl font-light tracking-tight text-ink">
-              Have a complex system to build?
+              Looking for a Full-Stack Developer?
             </h2>
             <p class="text-sm sm:text-base text-ink-secondary leading-relaxed font-light">
-              Available for architectural design, performance audits, and high-impact web development.
+              Open to Fresher / Junior Full-Stack Developer roles (.NET 8, Vue 3, TypeScript, Node.js, Docker) and freelance web projects.
             </p>
           </div>
 

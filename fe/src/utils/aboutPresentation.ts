@@ -11,12 +11,30 @@ export type AboutContactItem = {
   href?: string
 }
 
+export const DEFAULT_BRAND_NAME = 'Hồ Ngọc Thiện'
+export const DEFAULT_ROLE_TITLE = 'Fresher / Junior Full-Stack Developer'
+export const DEFAULT_BRAND_DESCRIPTION =
+  'Final-year Software Engineering student at FPT University (graduating Feb 2027), targeting Fresher / Junior Full-Stack Developer roles across .NET 8, Vue 3, TypeScript, Node.js, and Docker.'
+
+const DEFAULT_SOCIAL_LINKS: AboutLinkItem[] = [
+  { label: 'Github', href: 'https://github.com/ThienHN0910' },
+  { label: 'Linkedin', href: 'https://www.linkedin.com/in/ThienHN0910/' },
+  { label: 'Itch', href: 'https://meoleodeo.itch.io/' },
+  { label: 'Facebook', href: 'https://www.facebook.com/Meo.leo.deo/' },
+]
+
+const DEFAULT_CONTACT_INFO = {
+  email: 'contact@thienhn.io.vn',
+  phone: '+84 855 660 952',
+  location: 'Da Nang, Vietnam',
+}
+
 export function getBrandName(about: AboutData | null | undefined): string {
-  return about?.name?.trim() || 'Portfolio'
+  return about?.name?.trim() || DEFAULT_BRAND_NAME
 }
 
 export function getBrandDescription(about: AboutData | null | undefined): string {
-  return about?.bio?.trim() || 'A passionate developer building modern web experiences with cutting-edge technologies.'
+  return about?.bio?.trim() || DEFAULT_BRAND_DESCRIPTION
 }
 
 export function hasAnyContactInfo(about: AboutData | null | undefined): boolean {
@@ -29,11 +47,11 @@ export function hasAnyContactInfo(about: AboutData | null | undefined): boolean 
 }
 
 export function getPublicSocialLinks(about: AboutData | null | undefined): AboutLinkItem[] {
-  const links = about?.socialLinks || []
+  const links = about?.socialLinks?.length ? about.socialLinks : DEFAULT_SOCIAL_LINKS
   return links
     .map((item) => ({
       label: item.label?.trim() || 'Link',
-      href: item.url?.trim() || '',
+      href: ('url' in item ? item.url : item.href)?.trim() || '',
     }))
     .filter((item) => Boolean(item.href))
 }
@@ -45,7 +63,7 @@ export function getFooterConnectLinks(about: AboutData | null | undefined): Abou
     links.push({ label: 'Website', href: about.contactInfo.website })
   }
 
-  const email = about?.contactInfo?.email
+  const email = about?.contactInfo?.email || DEFAULT_CONTACT_INFO.email
   if (email) {
     const normalized = `mailto:${email}`
     if (!links.some((item) => item.href.toLowerCase() === normalized.toLowerCase())) {
@@ -58,27 +76,30 @@ export function getFooterConnectLinks(about: AboutData | null | undefined): Abou
 
 export function getFooterContactItems(about: AboutData | null | undefined): AboutContactItem[] {
   const items: AboutContactItem[] = []
+  const email = about?.contactInfo?.email || DEFAULT_CONTACT_INFO.email
+  const phone = about?.contactInfo?.phone || DEFAULT_CONTACT_INFO.phone
+  const location = about?.contactInfo?.location || DEFAULT_CONTACT_INFO.location
 
-  if (about?.contactInfo?.email) {
+  if (email) {
     items.push({
       label: 'Email',
-      value: about.contactInfo.email,
-      href: `mailto:${about.contactInfo.email}`,
+      value: email,
+      href: `mailto:${email}`,
     })
   }
 
-  if (about?.contactInfo?.phone) {
+  if (phone) {
     items.push({
       label: 'Phone',
-      value: about.contactInfo.phone,
-      href: `tel:${about.contactInfo.phone}`,
+      value: phone,
+      href: `tel:${phone.replace(/\s+/g, '')}`,
     })
   }
 
-  if (about?.contactInfo?.location) {
+  if (location) {
     items.push({
       label: 'Location',
-      value: about.contactInfo.location,
+      value: location,
     })
   }
 
@@ -111,7 +132,7 @@ export function getFooterIconLinks(about: AboutData | null | undefined): Array<A
       icon: inferIcon(item.label, item.href),
     }))
 
-  const email = about?.contactInfo?.email
+  const email = about?.contactInfo?.email || DEFAULT_CONTACT_INFO.email
   if (email) {
     const normalized = `mailto:${email}`
     if (!links.some((item) => item.href.toLowerCase() === normalized.toLowerCase())) {

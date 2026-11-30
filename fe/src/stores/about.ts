@@ -2,14 +2,17 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { AboutData } from '@/types'
 import api from '@/utils/api'
+import { getBootstrappedAbout } from '@/utils/bootstrap'
 
 export const useAboutStore = defineStore('about', () => {
-  const aboutData = ref<AboutData | null>(null)
+  const aboutData = ref<AboutData | null>(getBootstrappedAbout())
   const loading = ref(false)
   const error = ref<string | null>(null)
 
   async function fetchAboutData() {
-    loading.value = true
+    if (!aboutData.value) {
+      loading.value = true
+    }
     error.value = null
     try {
       const response = await api.get<{ success: boolean; data: AboutData }>('/about')

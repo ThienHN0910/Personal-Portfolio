@@ -20,7 +20,7 @@
               <span class="block italic text-ink-secondary mt-1">&amp; engineer together.</span>
             </h1>
             <p class="text-base text-ink-secondary leading-relaxed font-sans font-light">
-              Have an engineering opportunity, software architecture consultation, or product build in mind? Send a direct message below.
+              Open to Fresher / Junior Full-Stack Developer roles, freelance web projects, or technical collaboration. Send a direct message below.
             </p>
           </div>
         </div>

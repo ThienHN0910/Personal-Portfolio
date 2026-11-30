@@ -99,6 +99,7 @@ function buildSitemap(siteUrl, dynamicRoutes = []) {
     { path: '/blog', priority: '0.9', changefreq: 'weekly' },
     { path: '/contact', priority: '0.7', changefreq: 'monthly' },
     { path: '/cv', priority: '0.6', changefreq: 'monthly' },
+    { path: '/privacy', priority: '0.4', changefreq: 'yearly' },
   ]
 
   const normalizedDynamicRoutes = [...new Set(dynamicRoutes)]

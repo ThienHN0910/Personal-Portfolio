@@ -187,6 +187,7 @@ import { useProjectsStore } from '@/stores/projects'
 import BlogCard from '@/components/ui/BlogCard.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import { useScrollReveal } from '@/composables/useScrollReveal'
+import { getReadTimeMinutes, getWordCount } from '@/utils/readingTime'
 import { applySeo } from '@/utils/seo'
 import { getBlogSeoMeta } from '@/utils/seoPriority'
 
@@ -199,14 +200,14 @@ const projectsStore = useProjectsStore()
 const categoriesStore = useCategoriesStore()
 const searchQuery = ref('')
 const activeCategory = ref('')
-const initialLoading = ref(true)
+const initialLoading = ref(blogStore.posts.length === 0)
 const loadingMore = ref(false)
 // Full catalog size from the API (the list itself only holds the loaded pages).
-const catalogTotal = ref<number | null>(null)
+const catalogTotal = ref<number | null>(blogStore.posts.length || null)
 const totalPosts = computed(() => catalogTotal.value ?? blogStore.posts.length)
-const hasMorePosts = ref(true)
+const hasMorePosts = ref(false)
 const currentPage = ref(1)
-const pageSize = 6
+const pageSize = 24
 const sentinelRef = ref<HTMLDivElement | null>(null)
 let pageObserver: IntersectionObserver | null = null
 let searchDebounce: ReturnType<typeof setTimeout> | null = null
@@ -230,12 +231,13 @@ const focusAreas = computed(() => {
 
 const readingMetric = computed(() => {
   if (!blogStore.posts.length) return 'Longform Editorial'
-  const totalWords = blogStore.posts.reduce((acc, p) => {
-    const text = (p.content || '').replace(/<[^>]*>/g, '')
-    return acc + text.split(/\s+/).filter(Boolean).length
+  const totalMinutes = blogStore.posts.reduce((acc, p) => {
+    const mins = getWordCount(p.content) > 0
+      ? getReadTimeMinutes(p.content, p.readTimeMinutes)
+      : (p.readTimeMinutes || getReadTimeMinutes(p.excerpt))
+    return acc + mins
   }, 0)
-  const avgWords = Math.round(totalWords / blogStore.posts.length)
-  const avgMins = Math.max(1, Math.ceil(avgWords / 200))
+  const avgMins = Math.max(1, Math.round(totalMinutes / blogStore.posts.length))
   return `~${avgMins} min avg read`
 })
 

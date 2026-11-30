@@ -26,7 +26,7 @@
         </div>
 
         <!-- ── Editorial Hero Header Card with Embedded System Spec Rail ── -->
-        <header data-aos="fade-up" class="editorial-card">
+        <header class="editorial-card">
           <div class="editorial-card__inner p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <!-- Left Header: Eyebrow, Title & Overview (Col 8) -->
             <div class="lg:col-span-8 space-y-6">
@@ -54,17 +54,17 @@
             <div class="lg:col-span-4 p-5 rounded-xl bg-bone border border-stroke hover:border-ink/25 space-y-4 text-xs font-mono transition-all duration-200 hover:-translate-y-0.5 shadow-xs">
               <div class="flex items-center justify-between pb-2.5 border-b border-stroke">
                 <span class="text-[10px] text-ink-tertiary uppercase tracking-widest">System Spec Rail</span>
-                <span class="w-2 h-2 rounded-full" :class="project.liveUrl ? 'bg-pastel-green-text animate-pulse-soft' : 'bg-ink-tertiary'"></span>
+                <span class="w-2 h-2 rounded-full" :class="statusDotClass"></span>
               </div>
 
               <div class="space-y-2.5">
                 <div class="flex items-center justify-between">
                   <span class="text-[10px] text-ink-tertiary uppercase">Status</span>
-                  <span class="text-pastel-green-text font-medium">{{ project.liveUrl ? 'Active in Prod' : 'Completed' }}</span>
+                  <span class="font-medium" :class="statusTextClass">{{ displayStatus }}</span>
                 </div>
                 <div class="flex items-center justify-between">
                   <span class="text-[10px] text-ink-tertiary uppercase">Timeline</span>
-                  <span class="text-ink tabular-nums">{{ project.duration || '3 months' }}</span>
+                  <span class="text-ink tabular-nums">{{ project.duration || '—' }}</span>
                 </div>
                 <div v-if="project.categories && project.categories.length" class="space-y-1.5 pt-1 border-t border-stroke/60">
                   <span class="text-[10px] text-ink-tertiary uppercase block">Domain Classification</span>
@@ -86,7 +86,7 @@
         <!-- ── 2-Column Layout: Left Sticky Tech Stack & Right Main Canvas ── -->
         <div class="grid grid-cols-1 xl:grid-cols-[280px_1fr] gap-8 items-start">
           <!-- ── LEFT STICKY RAIL: Tech Stack & System Actions ────────────── -->
-          <aside data-aos="fade-right" data-aos-delay="100" class="xl:sticky xl:top-24 xl:self-start space-y-4">
+          <aside class="xl:sticky xl:top-24 xl:self-start space-y-4">
             <div class="editorial-card">
               <div class="editorial-card__inner p-6 space-y-6">
                 <div class="flex items-center justify-between pb-3 border-b border-stroke">
@@ -370,6 +370,25 @@ const projectBodyRef = ref<HTMLElement | null>(null)
 
 const { lightbox, closeLightbox, scheduleEnhance } = useRichContentEnhancer(projectBodyRef)
 
+const displayStatus = computed(() => {
+  if (project.value?.status?.trim()) return project.value.status.trim()
+  return project.value?.liveUrl ? 'Live Demo' : 'Completed'
+})
+
+const statusDotClass = computed(() => {
+  const s = displayStatus.value.toLowerCase()
+  if (s.includes('development') || s.includes('prototype')) return 'bg-pastel-amber-text'
+  if (s.includes('live') || s.includes('published') || s.includes('prod')) return 'bg-pastel-green-text animate-pulse-soft'
+  return 'bg-ink-tertiary'
+})
+
+const statusTextClass = computed(() => {
+  const s = displayStatus.value.toLowerCase()
+  if (s.includes('development') || s.includes('prototype')) return 'text-pastel-amber-text'
+  if (s.includes('live') || s.includes('published') || s.includes('prod')) return 'text-pastel-green-text'
+  return 'text-ink-secondary'
+})
+
 const sanitizedProjectContext = computed(() => {
   const raw = project.value?.context || ''
   return raw ? sanitizeRichContent(raw) : ''
@@ -391,15 +410,27 @@ watch(sanitizedProjectContext, () => {
 
 onMounted(async () => {
   if (!projectsStore.projects.length) {
-    void projectsStore.fetchProjects({ limit: 12 })
+    void projectsStore.fetchProjects({ limit: 24 })
   }
   if (!blogStore.posts.length) {
-    void blogStore.fetchPosts({ limit: 6 })
+    void blogStore.fetchPosts({ limit: 24 })
   }
 })
 
 async function loadProject(id: string): Promise<void> {
-  loading.value = true
+  const cached = projectsStore.getCachedProject(id)
+  if (cached) {
+    project.value = cached
+    loading.value = false
+    applySeo({
+      ...getProjectDetailSeoMeta(cached),
+      url: `/projects/${cached.slug || id}`,
+      noindex: false,
+    })
+  } else {
+    loading.value = true
+  }
+
   const fetchedProject = await projectsStore.fetchProject(id)
 
   if (fetchedProject) {
@@ -414,13 +445,13 @@ async function loadProject(id: string): Promise<void> {
       url: `/projects/${fetchedProject.slug || id}`,
       noindex: false,
     })
-  } else {
+  } else if (!cached) {
     project.value = null
     applySeo({
-      title: 'Case Study Details',
-      description: 'Production architecture case study and engineering breakdown.',
+      title: 'Case Study Not Found',
+      description: 'The requested software engineering case study could not be found.',
       url: `/projects/${id}`,
-      noindex: false,
+      noindex: true,
     })
   }
 

@@ -4,10 +4,11 @@ import { dirname, resolve } from 'node:path'
 const projectRoot = resolve(process.cwd())
 const distDir = resolve(projectRoot, 'dist')
 
-const SITE_NAME = 'ThienHN Portfolio'
+const SITE_NAME = 'Hồ Ngọc Thiện (ThienHN) - Portfolio'
 const DEFAULT_TITLE = SITE_NAME
-const DEFAULT_DESCRIPTION = 'Personal portfolio showcasing projects, technical skills, and blog posts.'
-const DEFAULT_IMAGE = '/logo0004Croped.png'
+const DEFAULT_DESCRIPTION =
+  'Portfolio of Hồ Ngọc Thiện (ThienHN), a Fresher / Junior Full-Stack Developer building with .NET 8, Vue 3, TypeScript, Node.js, PostgreSQL, MongoDB, and Docker.'
+const DEFAULT_IMAGE = 'https://res.cloudinary.com/dnoj9q5ha/image/upload/v1785596690/portfolio/about/zahkeohmgme9bhlazwgm.jpg'
 
 function parseEnvFile(filePath) {
   try {
@@ -161,6 +162,52 @@ function toArray(value) {
   return Array.isArray(value) ? value : []
 }
 
+function computeWordCount(html) {
+  if (!html) return 0
+  return String(html)
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length
+}
+
+function computeReadTimeMinutes(html) {
+  return Math.max(1, Math.ceil(computeWordCount(html) / 200))
+}
+
+function sortProjectsByPriority(projects = []) {
+  return [...toArray(projects)].sort((a, b) => {
+    const priorityDiff = (b?.priority || 0) - (a?.priority || 0)
+    if (priorityDiff !== 0) return priorityDiff
+
+    const featuredDiff = Number(Boolean(b?.featured)) - Number(Boolean(a?.featured))
+    if (featuredDiff !== 0) return featuredDiff
+
+    const aTime = a?.createdAt ? Date.parse(a.createdAt) : 0
+    const bTime = b?.createdAt ? Date.parse(b.createdAt) : 0
+    return bTime - aTime
+  })
+}
+
+function serializeBootstrapJson(payload) {
+  return JSON.stringify(payload)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029')
+}
+
+function injectBootstrap(html, payload) {
+  if (!payload) return html
+  const scriptTag = `<script id="__PORTFOLIO_BOOTSTRAP__" type="application/json">${serializeBootstrapJson(payload)}</script>`
+  if (html.includes('</body>')) {
+    return html.replace('</body>', `  ${scriptTag}\n  </body>`)
+  }
+  return `${html}\n${scriptTag}`
+}
+
 function buildPublicPageMetas({ siteUrl, homeData, aboutData, projects, posts }) {
   const publishedPosts = getPublishedPosts(posts)
   const latestPost = publishedPosts[0]
@@ -170,44 +217,34 @@ function buildPublicPageMetas({ siteUrl, homeData, aboutData, projects, posts })
   const projectsCount = toArray(projects).length
   const topTechnologies = summarizeKeywords(
     toArray(projects).flatMap((project) => toArray(project?.technologies)),
-    4,
+    5,
   )
   const topTags = summarizeKeywords(
     publishedPosts.flatMap((post) => toArray(post?.tags)),
-    4,
+    5,
   )
 
   const homeDescription =
-    pickFirst(
-      homeData?.heroDescription,
-      aboutData?.bio,
-      latestPost?.excerpt,
-      latestPost?.content,
-      featuredProject?.description,
-    ) || DEFAULT_DESCRIPTION
+    projectsCount || publishedPosts.length
+      ? `Portfolio of Hồ Ngọc Thiện (ThienHN) — Fresher / Junior Full-Stack Developer (.NET 8, Vue 3, TypeScript, Docker). Explore ${projectsCount || 12} case studies and ${publishedPosts.length || 11} technical articles.`
+      : DEFAULT_DESCRIPTION
 
+  const expCount = toArray(aboutData?.experience).length || 3
+  const certCount = toArray(aboutData?.licensesCertifications).length || 7
   const aboutDescription =
-    pickFirst(
-      aboutData?.bio,
-      aboutData?.experience?.[0]?.description,
-      homeData?.heroDescription,
-      latestPost?.excerpt,
-    ) || 'Learn more about ThienHN, work experience, skills, education, and certifications.'
+    toArray(aboutData?.experience).length
+      ? `Background of Hồ Ngọc Thiện: FPT University SE student (GPA 3.1/4.0, graduating Feb 2027), ${expCount} work experiences (FPT Software, FPT University, DIGIFNB), and ${certCount} certifications.`
+      : 'Engineering background, FPT University Software Engineering education (GPA 3.1/4.0), internships, contract work, and technical skill matrix of Hồ Ngọc Thiện.'
 
   const projectsDescription =
-    pickFirst(
-      featuredProject?.description,
-      projectsCount ? `Explore ${projectsCount} projects${topTechnologies ? ` built with ${topTechnologies}` : ''}.` : '',
-      homeData?.heroDescription,
-    ) || 'Explore portfolio projects including live demos, source code, and technical details.'
+    projectsCount
+      ? `Explore ${projectsCount} full-stack case studies by Hồ Ngọc Thiện${topTechnologies ? ` built with ${topTechnologies}` : ''}, including ACVIS, Innovation-lab, G-Ops Hub, and Dev Assistant Bot.`
+      : 'Browse 12 full-stack case studies by Hồ Ngọc Thiện including ACVIS (DevSecOps SAST/DAST), FPT Innovation-lab, G-Ops Hub, and Telegram Dev Assistant Bot.'
 
   const blogDescription =
-    pickFirst(
-      latestPost?.excerpt,
-      latestPost?.content,
-      publishedPosts.length ? `Browse ${publishedPosts.length} blog posts${topTags ? ` about ${topTags}` : ''}.` : '',
-      featuredProject?.description,
-    ) || 'Read blog posts about web development, software engineering, and implementation notes.'
+    publishedPosts.length
+      ? `Browse ${publishedPosts.length} technical articles by Hồ Ngọc Thiện${topTags ? ` covering ${topTags}` : ''} and real-world full-stack engineering notes.`
+      : 'Read 11 technical articles by Hồ Ngọc Thiện covering ACVIS architecture, .NET 8 CQRS, JWT security, Telegram vs Facebook bots, and AI coding workflows.'
 
   const homeImage =
     pickFirstImage(
@@ -248,20 +285,13 @@ function buildPublicPageMetas({ siteUrl, homeData, aboutData, projects, posts })
   const cvImage = pickFirstImage(aboutData?.avatarUrl, homeData?.profileImage, featuredProject?.imageUrl) || DEFAULT_IMAGE
 
   const contactDescription =
-    pickFirst(
-      aboutData?.bio,
-      homeData?.heroDescription,
-      [aboutData?.contactInfo?.email, aboutData?.contactInfo?.phone, aboutData?.contactInfo?.location]
-        .filter(Boolean)
-        .join(' | '),
-    ) || 'Send a message for collaboration, freelance work, or technical discussion.'
+    'Contact Hồ Ngọc Thiện (contact@thienhn.io.vn) for Fresher / Junior Full-Stack Developer opportunities, freelance web development, or technical collaboration.'
 
   const cvDescription =
-    pickFirst(
-      aboutData?.title ? `${aboutData.title} - Curriculum Vitae.` : '',
-      aboutData?.bio,
-      homeData?.heroDescription,
-    ) || 'View and download the latest CV of ThienHN.'
+    'Interactive PDF viewer and download for the Curriculum Vitae of Hồ Ngọc Thiện — Fresher / Junior Full-Stack Developer (.NET 8, Vue 3, TypeScript).'
+
+  const privacyDescription =
+    'Privacy policy and telemetry data protection terms for the portfolio of Hồ Ngọc Thiện (ThienHN).'
 
   return [
     {
@@ -274,7 +304,7 @@ function buildPublicPageMetas({ siteUrl, homeData, aboutData, projects, posts })
     },
     {
       path: '/about',
-      title: 'About',
+      title: aboutData?.name ? `About ${aboutData.name}` : 'About',
       description: aboutDescription,
       type: 'website',
       image: aboutImage,
@@ -282,7 +312,7 @@ function buildPublicPageMetas({ siteUrl, homeData, aboutData, projects, posts })
     },
     {
       path: '/projects',
-      title: 'Projects',
+      title: 'Case Studies',
       description: projectsDescription,
       type: 'website',
       image: projectsImage,
@@ -290,7 +320,7 @@ function buildPublicPageMetas({ siteUrl, homeData, aboutData, projects, posts })
     },
     {
       path: '/blog',
-      title: 'Blog',
+      title: 'Technical Articles',
       description: blogDescription,
       type: 'website',
       image: blogImage,
@@ -306,10 +336,18 @@ function buildPublicPageMetas({ siteUrl, homeData, aboutData, projects, posts })
     },
     {
       path: '/cv',
-      title: aboutData?.name ? `${aboutData.name} CV` : 'CV',
+      title: aboutData?.name ? `${aboutData.name} — Curriculum Vitae` : 'Curriculum Vitae',
       description: cvDescription,
       type: 'website',
       image: cvImage,
+      siteUrl,
+    },
+    {
+      path: '/privacy',
+      title: 'Privacy Policy',
+      description: privacyDescription,
+      type: 'website',
+      image: aboutImage,
       siteUrl,
     },
   ]
@@ -404,9 +442,23 @@ async function main() {
 
     homeData = fetchedHome && typeof fetchedHome === 'object' ? fetchedHome : null
     aboutData = fetchedAbout && typeof fetchedAbout === 'object' ? fetchedAbout : null
-    projects = toArray(fetchedProjects)
-    posts = toArray(fetchedPosts)
+    projects = sortProjectsByPriority(toArray(fetchedProjects))
+    posts = getPublishedPosts(toArray(fetchedPosts))
     const postsById = Object.fromEntries(posts.filter((post) => post?._id).map((post) => [post._id, post]))
+
+    const lightProjects = projects.map(({ context: _ctx, ...rest }) => rest)
+    const lightPosts = posts.map(({ content, ...rest }) => ({
+      ...rest,
+      content: '',
+      wordCount: computeWordCount(content),
+      readTimeMinutes: computeReadTimeMinutes(content),
+    }))
+    const sharedBootstrap = {
+      home: homeData,
+      about: aboutData,
+      projects: lightProjects,
+      posts: lightPosts,
+    }
 
     const pageMetas = buildPublicPageMetas({
       siteUrl,
@@ -416,39 +468,57 @@ async function main() {
       posts,
     })
 
+    const detailBootstrapByPath = new Map()
+
     projects.forEach((project) => {
       if (!project?._id) return
       const relatedPost = project.relatedBlogId ? postsById[project.relatedBlogId] : null
+      const routePath = `/projects/${project.slug || project._id}`
       pageMetas.push({
-        path: `/projects/${project.slug || project._id}`,
-        title: project.title || 'Project Detail',
+        path: routePath,
+        title: project.title || 'Case Study',
         description: pickFirst(project.description, relatedPost?.excerpt, relatedPost?.content, homeData?.heroDescription) || DEFAULT_DESCRIPTION,
         type: 'article',
         image: pickFirstImage(project.imageUrl, relatedPost?.coverImage, homeData?.profileImage, aboutData?.avatarUrl) || DEFAULT_IMAGE,
         siteUrl,
+      })
+      detailBootstrapByPath.set(routePath, {
+        ...sharedBootstrap,
+        activeProject: project,
       })
       dynamicCount += 1
     })
 
     posts.forEach((post) => {
       if (!post?._id) return
+      const routePath = `/blog/${post.slug || post._id}`
       pageMetas.push({
-        path: `/blog/${post.slug || post._id}`,
-        title: post.title || 'Blog Post',
+        path: routePath,
+        title: post.title || 'Technical Article',
         description: pickFirst(post.excerpt, post.content, homeData?.heroDescription) || DEFAULT_DESCRIPTION,
         type: 'article',
         image: pickFirstImage(post.coverImage, getFeaturedProject(projects)?.imageUrl, homeData?.profileImage) || DEFAULT_IMAGE,
         siteUrl,
       })
+      detailBootstrapByPath.set(routePath, {
+        ...sharedBootstrap,
+        activePost: {
+          ...post,
+          wordCount: computeWordCount(post.content),
+          readTimeMinutes: computeReadTimeMinutes(post.content),
+        },
+      })
       dynamicCount += 1
     })
 
     pageMetas.forEach((meta) => {
-      const html = injectMeta(template, meta)
+      const htmlWithMeta = injectMeta(template, meta)
+      const bootstrap = detailBootstrapByPath.get(meta.path) || sharedBootstrap
+      const html = injectBootstrap(htmlWithMeta, bootstrap)
       writePage(meta.path, html)
     })
 
-    console.log(`[seo:prerender] Generated ${pageMetas.length} SEO pages (${dynamicCount} dynamic) from ${apiBaseUrl}`)
+    console.log(`[seo:prerender] Generated ${pageMetas.length} SEO pages (${dynamicCount} dynamic) with bootstrap hydration from ${apiBaseUrl}`)
     return
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { BlogPost, PaginationMeta } from '@/types'
 import api from '@/utils/api'
+import { getBootstrappedPostBySlug, getBootstrappedPosts } from '@/utils/bootstrap'
 
 interface FetchPostsOptions {
   includeAll?: boolean
@@ -27,15 +28,24 @@ function mergePosts(existing: BlogPost[], incoming: BlogPost[]): BlogPost[] {
 }
 
 export const useBlogStore = defineStore('blog', () => {
-  const posts = ref<BlogPost[]>([])
+  const posts = ref<BlogPost[]>(getBootstrappedPosts())
   const loading = ref(false)
   const error = ref<string | null>(null)
+
+  function getCachedPost(idOrSlug: string): BlogPost | null {
+    const bootstrapped = getBootstrappedPostBySlug(idOrSlug)
+    if (bootstrapped) return bootstrapped
+    return posts.value.find((p) => p.slug === idOrSlug || p._id === idOrSlug) ?? null
+  }
 
   async function fetchPosts(options: boolean | FetchPostsOptions = false) {
     const normalizedOptions: FetchPostsOptions = typeof options === 'boolean' ? { includeAll: options } : options
     const { includeAll = false, page, limit, query, category, append = false } = normalizedOptions
+    const hasFilter = Boolean(query?.trim() || category?.trim())
 
-    loading.value = true
+    if ((!posts.value.length || hasFilter) && !append) {
+      loading.value = true
+    }
     error.value = null
     try {
       const params: Record<string, string> = {}
@@ -124,5 +134,5 @@ export const useBlogStore = defineStore('blog', () => {
     }
   }
 
-  return { posts, loading, error, fetchPosts, fetchPost, createPost, updatePost, deletePost }
+  return { posts, loading, error, getCachedPost, fetchPosts, fetchPost, createPost, updatePost, deletePost }
 })

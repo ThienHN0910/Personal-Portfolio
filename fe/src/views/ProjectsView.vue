@@ -26,7 +26,7 @@
               <span class="block italic text-ink-secondary mt-1">production architectures</span>
             </h1>
             <p class="text-base sm:text-lg text-ink-secondary leading-relaxed font-sans font-light max-w-3xl">
-              Production-grade web platforms, scalable backend services, distributed systems, and interactive user interfaces engineered with Vue 3, TypeScript, Node.js, and Cloud Infrastructure.
+              Full-stack web applications, developer tools, automation bots, and university capstone systems built with .NET 8, Vue 3, TypeScript, Node.js, PostgreSQL, MongoDB, and Docker.
             </p>
           </div>
 
@@ -34,7 +34,7 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-stroke text-xs font-mono">
             <div class="p-3 rounded-lg bg-bone border border-stroke space-y-1">
               <span class="text-[10px] text-ink-tertiary uppercase">Catalog Total</span>
-              <span class="text-ink text-sm font-medium block tabular-nums">{{ totalProjects }} Architectures</span>
+              <span class="text-ink text-sm font-medium block tabular-nums">{{ totalProjects }} Case Studies</span>
             </div>
             <div class="p-3 rounded-lg bg-bone border border-stroke space-y-1">
               <span class="text-[10px] text-ink-tertiary uppercase">Primary Stack</span>
@@ -47,7 +47,7 @@
             <div class="p-3 rounded-lg bg-bone border border-stroke space-y-1">
               <span class="text-[10px] text-ink-tertiary uppercase">Status Check</span>
               <span class="text-pastel-green-text text-sm font-medium block truncate">
-                {{ liveDeployedCount > 0 ? `${liveDeployedCount} Live Deployed` : '100% Verified' }}
+                {{ liveDeployedCount > 0 ? `${liveDeployedCount} Live Links` : 'Verified Archive' }}
               </span>
             </div>
           </div>
@@ -205,14 +205,14 @@ const blogStore = useBlogStore()
 const categoriesStore = useCategoriesStore()
 const searchQuery = ref('')
 const activeCategory = ref('')
-const initialLoading = ref(true)
+const initialLoading = ref(projectsStore.projects.length === 0)
 const loadingMore = ref(false)
 // Full catalog size from the API (the list itself only holds the loaded pages).
-const catalogTotal = ref<number | null>(null)
+const catalogTotal = ref<number | null>(projectsStore.projects.length || null)
 const totalProjects = computed(() => catalogTotal.value ?? projectsStore.projects.length)
-const hasMoreProjects = ref(true)
+const hasMoreProjects = ref(false)
 const currentPage = ref(1)
-const pageSize = 9
+const pageSize = 24
 const sentinelRef = ref<HTMLDivElement | null>(null)
 let pageObserver: IntersectionObserver | null = null
 let searchDebounce: ReturnType<typeof setTimeout> | null = null
