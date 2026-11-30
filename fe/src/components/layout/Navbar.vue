@@ -16,7 +16,7 @@
             {{ aboutStore.aboutData?.name || 'Hồ Ngọc Thiện' }}
           </span>
           <span class="font-mono text-[9px] text-ink-tertiary tracking-widest uppercase">
-            {{ aboutStore.aboutData?.title || 'Full Stack Engineer' }}
+            {{ roleTitle }}
           </span>
         </div>
       </RouterLink>
@@ -128,7 +128,7 @@
 
         <!-- Bottom meta -->
         <p class="mt-6 font-mono text-[10px] text-ink-tertiary tracking-widest uppercase opacity-0" style="animation: fadeUp 500ms cubic-bezier(0.16,1,0.3,1) 700ms both">
-          Hồ Ngọc Thiện · Full Stack Engineer
+          {{ aboutStore.aboutData?.name || 'Hồ Ngọc Thiện' }} · {{ roleTitle }}
         </p>
       </div>
     </Transition>
@@ -136,14 +136,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useCommandPalette } from '@/composables/useCommandPalette'
 import { useMagnetic } from '@/composables/useMagnetic'
 import { useAboutStore } from '@/stores/about'
+import { DEFAULT_ROLE_TITLE } from '@/utils/aboutPresentation'
 import ThemeSwitcher from '@/components/ui/ThemeSwitcher.vue'
 import WeatherBadge from '@/components/ui/WeatherBadge.vue'
 
 const aboutStore = useAboutStore()
+const roleTitle = computed(() => aboutStore.aboutData?.title?.trim() || DEFAULT_ROLE_TITLE)
 const { openPalette } = useCommandPalette()
 const { handleMagneticMove, handleMagneticLeave } = useMagnetic()
 const isMobileMenuOpen = ref(false)
@@ -157,6 +159,9 @@ function handleScroll() {
 onMounted(() => {
   if (typeof navigator !== 'undefined') {
     isMac.value = /(Mac|iPhone|iPod|iPad)/i.test(navigator.userAgent)
+  }
+  if (!aboutStore.aboutData) {
+    void aboutStore.fetchAboutData()
   }
   window.addEventListener('scroll', handleScroll, { passive: true })
 })

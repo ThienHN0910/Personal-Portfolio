@@ -878,14 +878,15 @@ a {
 
   /* Links */
   a {
-    color: var(--ink);
+    color: var(--pastel-blue-text);
+    font-weight: 500;
     text-decoration: underline;
-    text-decoration-color: var(--stroke);
+    text-decoration-color: color-mix(in srgb, var(--pastel-blue-text) 55%, transparent);
     text-underline-offset: 4px;
     transition: text-decoration-color 0.2s ease, color 0.2s ease;
 
     &:hover {
-      text-decoration-color: var(--ink);
+      text-decoration-color: var(--pastel-blue-text);
       color: var(--ink);
     }
   }

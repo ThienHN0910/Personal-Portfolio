@@ -84,7 +84,7 @@
             </p>
             <div class="p-4 rounded-lg bg-bone border border-stroke font-mono text-xs text-ink-secondary space-y-1">
               <div><span class="text-ink-tertiary">Name:</span> <span class="text-ink">Hồ Ngọc Thiện (ThienHN)</span></div>
-              <div><span class="text-ink-tertiary">Role:</span> Full Stack Software Engineer</div>
+              <div><span class="text-ink-tertiary">Role:</span> Fresher / Junior Full-Stack Developer</div>
               <div><span class="text-ink-tertiary">Channel:</span> <RouterLink to="/contact" class="text-ink underline">Direct Contact Form</RouterLink></div>
             </div>
           </section>

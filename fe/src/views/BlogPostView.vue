@@ -37,7 +37,7 @@
         </div>
 
         <!-- ── Editorial Hero Header Card with Embedded Publication Spec Rail ── -->
-        <header data-aos="fade-up" class="editorial-card">
+        <header class="editorial-card">
           <div class="editorial-card__inner p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <!-- Left Header: Eyebrow, Title & Overview (Col 8) -->
             <div class="lg:col-span-8 space-y-6">
@@ -244,7 +244,7 @@
                   <div class="space-y-1">
                     <h3 class="font-sans font-semibold text-sm text-ink">Written by Hồ Ngọc Thiện</h3>
                     <p class="text-xs text-ink-secondary font-light max-w-sm">
-                      Full Stack Engineer specializing in Vue 3, TypeScript, .NET Web API, and secure cloud system design.
+                      Fresher / Junior Full-Stack Developer — Final-year FPT University student building with .NET 8, Vue 3, TypeScript, and Docker.
                     </p>
                   </div>
                 </div>
@@ -398,6 +398,7 @@ import { useRichContentEnhancer } from '@/composables/useRichContentEnhancer'
 import { useBlogStore } from '@/stores/blog'
 import { useProjectsStore } from '@/stores/projects'
 import type { BlogPost } from '@/types'
+import { getReadTimeMinutes, getWordCount } from '@/utils/readingTime'
 import { sanitizeRichContent } from '@/utils/richContent'
 import { applySeo, resolveSiteOrigin } from '@/utils/seo'
 import { getBlogDetailSeoMeta } from '@/utils/seoPriority'
@@ -451,12 +452,13 @@ const relatedProjects = computed(() => {
 })
 
 const wordCount = computed(() => {
-  if (!post.value?.content) return 0
-  return post.value.content.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length
+  const count = getWordCount(post.value?.content)
+  if (count > 0) return count
+  return post.value?.wordCount || 0
 })
 
 const estimatedReadTime = computed(() => {
-  return Math.max(1, Math.round(wordCount.value / 200))
+  return getReadTimeMinutes(post.value?.content, post.value?.readTimeMinutes)
 })
 
 function extractHeadings() {
@@ -538,7 +540,22 @@ watch(sanitizedContent, () => {
 })
 
 async function loadPost(id: string): Promise<void> {
-  loading.value = true
+  const cached = blogStore.getCachedPost(id)
+  if (cached) {
+    post.value = cached
+    loading.value = false
+    applySeo({
+      ...getBlogDetailSeoMeta(cached),
+      url: `/blog/${cached.slug || id}`,
+      noindex: false,
+    })
+    void nextTick(() => {
+      extractHeadings()
+    })
+  } else {
+    loading.value = true
+  }
+
   const fetchedPost = await blogStore.fetchPost(id)
 
   if (fetchedPost) {
@@ -552,13 +569,13 @@ async function loadPost(id: string): Promise<void> {
       url: `/blog/${fetchedPost.slug || id}`,
       noindex: false,
     })
-  } else {
+  } else if (!cached) {
     post.value = null
     applySeo({
-      title: 'Publication Details',
-      description: 'Technical article details.',
+      title: 'Article Not Found',
+      description: 'The requested technical article could not be found.',
       url: `/blog/${id}`,
-      noindex: false,
+      noindex: true,
     })
   }
 
@@ -581,10 +598,10 @@ watch(
 onMounted(async () => {
   window.addEventListener('scroll', updateReadingProgress, { passive: true })
   if (!blogStore.posts.length) {
-    void blogStore.fetchPosts({ limit: 12 })
+    void blogStore.fetchPosts({ limit: 24 })
   }
   if (!projectsStore.projects.length) {
-    void projectsStore.fetchProjects({ limit: 12 })
+    void projectsStore.fetchProjects({ limit: 24 })
   }
 })
 

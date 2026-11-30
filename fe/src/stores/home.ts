@@ -2,14 +2,17 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { HomeData } from '@/types'
 import api from '@/utils/api'
+import { getBootstrappedHome } from '@/utils/bootstrap'
 
 export const useHomeStore = defineStore('home', () => {
-  const homeData = ref<HomeData | null>(null)
+  const homeData = ref<HomeData | null>(getBootstrappedHome())
   const loading = ref(false)
   const error = ref<string | null>(null)
 
   async function fetchHomeData() {
-    loading.value = true
+    if (!homeData.value) {
+      loading.value = true
+    }
     error.value = null
     try {
       const response = await api.get<{ success: boolean; data: HomeData }>('/home')

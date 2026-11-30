@@ -112,8 +112,9 @@ function getPdfJs(): Promise<PdfJsModule> {
 
 const aboutStore = useAboutStore()
 const homeStore = useHomeStore()
-const loading = ref(true)
-const resumeUrl = ref('')
+const initialResumeUrl = aboutStore.aboutData?.resumeUrl || ''
+const loading = ref(!initialResumeUrl)
+const resumeUrl = ref(initialResumeUrl)
 const totalPages = ref(0)
 const renderError = ref('')
 const pagesContainer = ref<HTMLDivElement | null>(null)
@@ -257,10 +258,18 @@ onMounted(async () => {
   lastRenderWidth = window.innerWidth
   window.addEventListener('resize', handleResize)
 
-  await Promise.all([
+  const refreshPromise = Promise.all([
     aboutStore.fetchAboutData(),
     homeStore.homeData ? Promise.resolve() : homeStore.fetchHomeData(),
   ])
+
+  if (!resumeUrl.value) {
+    await refreshPromise
+  } else {
+    void refreshPromise
+    await nextTick()
+    void renderPdf(resumeUrl.value)
+  }
 
   applySeo({
     ...getCvSeoMeta({
@@ -270,12 +279,12 @@ onMounted(async () => {
     url: '/cv',
   })
 
-  resumeUrl.value = aboutStore.aboutData?.resumeUrl || ''
+  const latestResumeUrl = aboutStore.aboutData?.resumeUrl || ''
   loading.value = false
-
-  if (resumeUrl.value) {
+  if (latestResumeUrl && latestResumeUrl !== activePdfUrl) {
+    resumeUrl.value = latestResumeUrl
     await nextTick()
-    await renderPdf(resumeUrl.value)
+    await renderPdf(latestResumeUrl)
   }
 })
 

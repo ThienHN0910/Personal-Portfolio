@@ -12,10 +12,10 @@
             </span>
             <div class="flex items-center gap-2">
               <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-bone border border-stroke text-ink-secondary tabular-nums">
-                System Architect #0910
+                FPT University · Class of 2027
               </span>
               <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-pastel-green text-pastel-green-text uppercase font-medium">
-                Production Verified
+                Fresher / Junior
               </span>
             </div>
           </div>
@@ -23,16 +23,16 @@
           <div class="space-y-4 max-w-4xl">
             <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-light tracking-[-0.035em] leading-[1.04] text-ink text-balance">
               {{ about?.name || 'Hồ Ngọc Thiện' }}
-              <span class="block italic text-ink-secondary mt-1">Background &amp; System Craft</span>
+              <span class="block italic text-ink-secondary mt-1">Fresher / Junior Full-Stack Developer</span>
             </h1>
             <p class="text-base sm:text-lg text-ink-secondary leading-relaxed font-sans font-light max-w-3xl">
-              Lead full-stack software engineer specializing in high-performance web platforms, type-safe architecture, resilient distributed backends, and sub-100ms user interaction design.
+              Final-year Software Engineering student at FPT University (graduating Feb 2027), seeking a Fresher / Junior Full-Stack Developer role across .NET 8, Vue 3, TypeScript, Node.js, PostgreSQL/MongoDB, and Docker.
             </p>
           </div>
         </div>
       </header>
 
-      <LoadingSpinner v-if="loading" />
+      <LoadingSpinner v-if="loading && !about" />
 
       <template v-else>
         <!-- ── Main 2-Column Layout: Sticky Left Identity + Right Content ─ -->
@@ -65,7 +65,7 @@
 
                 <div>
                   <h2 class="text-xl font-serif font-light text-ink">{{ about?.name || 'Hồ Ngọc Thiện' }}</h2>
-                  <p class="text-[11px] font-mono text-ink-tertiary mt-1 uppercase tracking-wider">{{ about?.title || 'Full Stack Software Engineer' }}</p>
+                  <p class="text-[11px] font-mono text-ink-tertiary mt-1 uppercase tracking-wider">{{ about?.title || 'Fresher / Junior Full-Stack Developer' }}</p>
                 </div>
 
                 <!-- Live Availability Badge -->
@@ -74,7 +74,7 @@
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-pastel-green-text opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-2 w-2 bg-pastel-green-text"></span>
                   </span>
-                  <span>{{ about?.availabilityStatus || 'Available for Architecture' }}</span>
+                  <span>{{ about?.availabilityStatus || 'Open to Fresher / Junior Roles' }}</span>
                 </div>
 
                 <!-- Social & Contact Shortcuts -->
@@ -124,19 +124,19 @@
                 <div class="space-y-2.5">
                   <div class="flex items-center justify-between">
                     <span class="text-[10px] text-ink-tertiary uppercase">Location</span>
-                    <span class="text-ink text-right">{{ about?.telemetry?.location || 'Ho Chi Minh City, VN' }}</span>
+                    <span class="text-ink text-right">{{ about?.telemetry?.location || 'Da Nang, Vietnam' }}</span>
                   </div>
                   <div class="flex items-center justify-between">
                     <span class="text-[10px] text-ink-tertiary uppercase">Timezone</span>
-                    <span class="text-ink tabular-nums">{{ about?.telemetry?.timezone || 'GMT+7 (Indochina)' }}</span>
+                    <span class="text-ink tabular-nums">{{ about?.telemetry?.timezone || 'GMT+7 (Vietnam)' }}</span>
                   </div>
                   <div class="flex items-center justify-between">
                     <span class="text-[10px] text-ink-tertiary uppercase">Focus</span>
-                    <span class="text-ink text-right truncate max-w-[140px]">{{ about?.telemetry?.focus || 'Web Apps & Architecture' }}</span>
+                    <span class="text-ink text-right truncate max-w-[140px]">{{ about?.telemetry?.focus || '.NET 8 · Vue 3 · TypeScript' }}</span>
                   </div>
                   <div class="flex items-center justify-between">
                     <span class="text-[10px] text-ink-tertiary uppercase">Status</span>
-                    <span class="text-pastel-green-text font-medium">{{ about?.telemetry?.status || 'Production Active' }}</span>
+                    <span class="text-pastel-green-text font-medium">{{ about?.telemetry?.status || 'Open to Opportunities' }}</span>
                   </div>
                 </div>
               </div>

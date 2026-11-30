@@ -103,8 +103,8 @@
       <!-- ── Card Footer Action Strip ─────────────────────────────────── -->
       <div class="px-6 sm:px-7 py-4 border-t border-stroke flex items-center justify-between gap-3 bg-bone/40">
         <div class="flex items-center gap-2 text-[10px] font-mono text-ink-secondary">
-          <span class="w-1.5 h-1.5 rounded-full" :class="project.liveUrl ? 'bg-pastel-green-text animate-pulse-soft' : 'bg-ink-tertiary'"></span>
-          <span class="uppercase tracking-wider font-medium">{{ project.liveUrl ? 'Active In Prod' : 'Completed' }}</span>
+          <span class="w-1.5 h-1.5 rounded-full" :class="statusDotClass"></span>
+          <span class="uppercase tracking-wider font-medium">{{ displayStatus }}</span>
         </div>
 
         <div class="flex items-center gap-1.5">
@@ -165,6 +165,18 @@ type CardAction = { key: string; label: string; icon: ActionIcon; to?: string; h
 
 const categoryPreview = computed(() => (props.project.categories || []).slice(0, CATEGORY_PREVIEW_LIMIT))
 const categoryOverflowCount = computed(() => Math.max((props.project.categories || []).length - CATEGORY_PREVIEW_LIMIT, 0))
+
+const displayStatus = computed(() => {
+  if (props.project.status?.trim()) return props.project.status.trim()
+  return props.project.liveUrl ? 'Live Demo' : 'Completed'
+})
+
+const statusDotClass = computed(() => {
+  const s = displayStatus.value.toLowerCase()
+  if (s.includes('development') || s.includes('prototype')) return 'bg-pastel-amber-text'
+  if (s.includes('live') || s.includes('published') || s.includes('prod')) return 'bg-pastel-green-text animate-pulse-soft'
+  return 'bg-ink-tertiary'
+})
 
 const mediaClass = computed(() => {
   if (props.layout === 'featured') return 'h-64 sm:h-80'

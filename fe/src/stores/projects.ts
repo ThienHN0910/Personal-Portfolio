@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { PaginationMeta, Project } from '@/types'
 import api from '@/utils/api'
+import { getBootstrappedProjectBySlug, getBootstrappedProjects } from '@/utils/bootstrap'
 
 interface FetchProjectsOptions {
   page?: number
@@ -12,7 +13,7 @@ interface FetchProjectsOptions {
 }
 
 export const useProjectsStore = defineStore('projects', () => {
-  const projects = ref<Project[]>([])
+  const projects = ref<Project[]>(getBootstrappedProjects())
   const loading = ref(false)
   const error = ref<string | null>(null)
 
@@ -31,10 +32,19 @@ export const useProjectsStore = defineStore('projects', () => {
     })
   }
 
+  function getCachedProject(idOrSlug: string): Project | null {
+    const bootstrapped = getBootstrappedProjectBySlug(idOrSlug)
+    if (bootstrapped) return bootstrapped
+    return projects.value.find((p) => p.slug === idOrSlug || p._id === idOrSlug) ?? null
+  }
+
   async function fetchProjects(options: FetchProjectsOptions = {}) {
     const { page, limit, query, category, append = false } = options
+    const hasFilter = Boolean(query?.trim() || category?.trim())
 
-    loading.value = true
+    if ((!projects.value.length || hasFilter) && !append) {
+      loading.value = true
+    }
     error.value = null
     try {
       const params: Record<string, string> = {}
@@ -128,5 +138,5 @@ export const useProjectsStore = defineStore('projects', () => {
     }
   }
 
-  return { projects, loading, error, fetchProjects, fetchProject, createProject, updateProject, deleteProject }
+  return { projects, loading, error, getCachedProject, fetchProjects, fetchProject, createProject, updateProject, deleteProject }
 })

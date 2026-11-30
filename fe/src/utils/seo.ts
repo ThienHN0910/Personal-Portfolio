@@ -14,13 +14,13 @@ export interface SeoMetaInput {
 }
 
 const AUTHOR_NAME = 'Hồ Ngọc Thiện (ThienHN)'
-const SITE_NAME = 'Hồ Ngọc Thiện (ThienHN) - Personal Portfolio'
+const SITE_NAME = 'Hồ Ngọc Thiện (ThienHN) - Portfolio'
 const DEFAULT_TITLE = SITE_NAME
 const DEFAULT_DESCRIPTION =
-  'Personal portfolio of Hồ Ngọc Thiện (ThienHN) - Full Stack Software Engineer specializing in Vue 3, React, Node.js, TypeScript, and modern Web Architecture.'
-const DEFAULT_IMAGE = '/logo0004Croped.png'
+  'Portfolio of Hồ Ngọc Thiện (ThienHN), a Fresher / Junior Full-Stack Developer building with .NET 8, Vue 3, TypeScript, Node.js, PostgreSQL, MongoDB, and Docker.'
+const DEFAULT_IMAGE = 'https://res.cloudinary.com/dnoj9q5ha/image/upload/v1785596690/portfolio/about/zahkeohmgme9bhlazwgm.jpg'
 const DEFAULT_KEYWORDS =
-  'Hồ Ngọc Thiện, ThienHN, Ho Ngoc Thien, Full Stack Engineer, Web Developer, Vue.js, Node.js, TypeScript, React, Portfolio, Software Architecture'
+  'Hồ Ngọc Thiện, ThienHN, Ho Ngoc Thien, Fresher Full-Stack Developer, Junior Full-Stack Developer, .NET 8, Vue 3, TypeScript, Node.js, Portfolio'
 
 export function resolveSiteOrigin(): string {
   // 1. In browser runtime, dynamically adopt the active origin (Host-Aware Self-Referencing Canonical).
@@ -175,12 +175,14 @@ export function applySeo(meta: SeoMetaInput = {}): void {
     '@id': `${origin}/#person`,
     name: 'Hồ Ngọc Thiện',
     alternateName: ['ThienHN', 'Ho Ngoc Thien'],
-    jobTitle: 'Full Stack Software Engineer',
-    description: 'Full Stack Software Engineer specializing in modern Web applications, high-performance architecture, and UX engineering.',
+    jobTitle: 'Fresher / Junior Full-Stack Developer',
+    description:
+      'Final-year Software Engineering student at FPT University (graduating Feb 2027), building full-stack applications with .NET 8, Vue 3, TypeScript, Node.js, and Docker.',
     url: origin,
     image: imageUrl,
     sameAs: [
       'https://github.com/ThienHN0910',
+      'https://www.linkedin.com/in/ThienHN0910/',
     ],
   }
 
