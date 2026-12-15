@@ -25,7 +25,6 @@ const DEFAULT_SOCIAL_LINKS: AboutLinkItem[] = [
 
 const DEFAULT_CONTACT_INFO = {
   email: 'contact@thienhn.io.vn',
-  phone: '+84 855 660 952',
   location: 'Da Nang, Vietnam',
 }
 
@@ -41,9 +40,29 @@ export function hasAnyContactInfo(about: AboutData | null | undefined): boolean 
   return Boolean(
     about?.contactInfo?.email
       || about?.contactInfo?.phone
+      || about?.contactInfo?.phoneEncoded
       || about?.contactInfo?.location
       || about?.contactInfo?.website,
   )
+}
+
+export function hasProtectedPhone(about: AboutData | null | undefined): boolean {
+  return Boolean(about?.contactInfo?.phoneEncoded?.trim() || about?.contactInfo?.phone?.trim())
+}
+
+export function revealProtectedPhone(about: AboutData | null | undefined): string {
+  const encoded = about?.contactInfo?.phoneEncoded?.trim()
+  if (encoded) {
+    try {
+      const decoded = typeof atob === 'function'
+        ? atob(encoded)
+        : Buffer.from(encoded, 'base64').toString('utf8')
+      return decoded.split('').reverse().join('')
+    } catch {
+      return ''
+    }
+  }
+  return about?.contactInfo?.phone?.trim() || ''
 }
 
 export function getPublicSocialLinks(about: AboutData | null | undefined): AboutLinkItem[] {
@@ -77,7 +96,6 @@ export function getFooterConnectLinks(about: AboutData | null | undefined): Abou
 export function getFooterContactItems(about: AboutData | null | undefined): AboutContactItem[] {
   const items: AboutContactItem[] = []
   const email = about?.contactInfo?.email || DEFAULT_CONTACT_INFO.email
-  const phone = about?.contactInfo?.phone || DEFAULT_CONTACT_INFO.phone
   const location = about?.contactInfo?.location || DEFAULT_CONTACT_INFO.location
 
   if (email) {
@@ -85,14 +103,6 @@ export function getFooterContactItems(about: AboutData | null | undefined): Abou
       label: 'Email',
       value: email,
       href: `mailto:${email}`,
-    })
-  }
-
-  if (phone) {
-    items.push({
-      label: 'Phone',
-      value: phone,
-      href: `tel:${phone.replace(/\s+/g, '')}`,
     })
   }
 

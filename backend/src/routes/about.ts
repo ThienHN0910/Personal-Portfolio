@@ -1,6 +1,6 @@
 import { Router } from 'express'
 
-import { requireAdmin } from '../lib/auth'
+import { isAdminRequest, requireAdmin } from '../lib/auth'
 import { connectToDatabase } from '../lib/mongodb'
 import About from '../models/About'
 
@@ -165,7 +165,7 @@ function normalizeLicensesCertifications(input: unknown): LicenseCertificationIt
   return normalized
 }
 
-router.get('/', async (_req, res) => {
+router.get('/', async (req, res) => {
   await connectToDatabase()
 
   try {
@@ -236,7 +236,28 @@ router.get('/', async (_req, res) => {
       }
     }
 
-    return res.status(200).json({ success: true, data: about })
+    const payload = about.toObject() as {
+      contactInfo?: {
+        email?: string
+        phone?: string
+        phoneEncoded?: string
+        location?: string
+        website?: string
+      }
+    }
+
+    if (!isAdminRequest(req) && payload.contactInfo?.phone) {
+      const rawPhone = payload.contactInfo.phone.trim()
+      if (rawPhone) {
+        payload.contactInfo.phoneEncoded = Buffer.from(
+          rawPhone.split('').reverse().join(''),
+          'utf8',
+        ).toString('base64')
+      }
+      payload.contactInfo.phone = ''
+    }
+
+    return res.status(200).json({ success: true, data: payload })
   } catch {
     return res.status(500).json({ success: false, error: 'Failed to fetch about data' })
   }

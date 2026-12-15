@@ -60,11 +60,29 @@
                 </svg>
               </a>
             </li>
-            <li v-if="contactItems && contactItems.length" class="pt-2 border-t border-stroke mt-1 space-y-1.5">
+            <li v-if="(contactItems && contactItems.length) || canRevealPhone" class="pt-2 border-t border-stroke mt-1 space-y-1.5">
               <div v-for="item in contactItems" :key="item.label" class="text-[11px] text-ink-secondary font-mono">
                 <span class="text-ink-tertiary">{{ item.label }}:</span>
                 <a v-if="item.href" :href="item.href" target="_blank" rel="noopener noreferrer" class="ml-1 text-ink-secondary hover:text-ink transition-colors">{{ item.value }}</a>
                 <span v-else class="ml-1">{{ item.value }}</span>
+              </div>
+              <div v-if="canRevealPhone" class="text-[11px] text-ink-secondary font-mono flex items-center gap-1.5">
+                <span class="text-ink-tertiary">Phone:</span>
+                <a
+                  v-if="revealedPhone"
+                  :href="`tel:${revealedPhone.replace(/\s+/g, '')}`"
+                  class="text-ink-secondary hover:text-ink transition-colors"
+                >
+                  {{ revealedPhone }}
+                </a>
+                <button
+                  v-else
+                  type="button"
+                  class="px-2 py-0.5 rounded bg-surface border border-stroke text-[10px] text-ink-secondary hover:text-ink hover:border-ink/30 transition-colors active:scale-95"
+                  @click="handleRevealPhone"
+                >
+                  Reveal phone
+                </button>
               </div>
             </li>
           </ul>
@@ -96,7 +114,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import IconGlyph from '@/components/ui/IconGlyph.vue'
 import { useAboutStore } from '@/stores/about'
@@ -107,6 +125,8 @@ import {
   getFooterConnectLinks,
   getFooterContactItems,
   getFooterIconLinks,
+  hasProtectedPhone,
+  revealProtectedPhone,
 } from '@/utils/aboutPresentation'
 
 const aboutStore = useAboutStore()
@@ -119,6 +139,12 @@ const brandDescription = computed(() => getBrandDescription(about.value))
 const connectLinks = computed(() => getFooterConnectLinks(about.value))
 const contactItems = computed(() => getFooterContactItems(about.value))
 const socialIconLinks = computed(() => getFooterIconLinks(about.value))
+const canRevealPhone = computed(() => hasProtectedPhone(about.value))
+const revealedPhone = ref('')
+
+function handleRevealPhone(): void {
+  revealedPhone.value = revealProtectedPhone(about.value)
+}
 
 const navLinks = [
   { to: '/', label: 'Home' },

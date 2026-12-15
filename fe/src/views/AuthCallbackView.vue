@@ -27,15 +27,29 @@ const errorMessage = ref('')
 const ERROR_MESSAGES: Record<string, string> = {
   unauthorized_account: 'This Google account is not allowed to access the admin area.',
   access_denied: 'Google sign-in was cancelled.',
+  invalid_oauth_state: 'Sign-in verification expired or failed. Please try again.',
 }
 
 function describeError(code: string): string {
   return ERROR_MESSAGES[code] ?? `Login failed (${code}). Please try again.`
 }
 
+function readTokenFromLocation(queryToken: unknown): string {
+  if (typeof window !== 'undefined' && window.location.hash) {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+    const hashToken = hashParams.get('token')
+    if (hashToken) return hashToken
+  }
+  return typeof queryToken === 'string' ? queryToken : ''
+}
+
 onMounted(async () => {
   const error = route.query.error as string
-  const token = route.query.token as string
+  const token = readTokenFromLocation(route.query.token)
+
+  if (typeof window !== 'undefined' && (window.location.hash || route.query.token)) {
+    window.history.replaceState(null, '', '/auth/callback')
+  }
 
   if (error) {
     errorMessage.value = describeError(error)

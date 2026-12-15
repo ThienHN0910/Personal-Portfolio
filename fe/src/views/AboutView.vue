@@ -160,24 +160,6 @@
                 <p class="text-ink text-lg sm:text-xl leading-relaxed font-serif font-light">
                   {{ about?.bio || 'Full Stack Software Engineer specializing in modern Web applications, performance engineering, scalable system design, and high-impact user experiences.' }}
                 </p>
-
-                <!-- Core Engineering Pillars (Dynamic) -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                  <div
-                    v-for="(pillar, index) in displayPillars"
-                    :key="pillar.title || index"
-                    class="p-4 rounded-lg bg-bone border border-stroke space-y-2 group hover:border-ink/30 transition-colors"
-                  >
-                    <div class="flex items-center justify-between text-ink-tertiary font-mono text-[10px]">
-                      <span>{{ pillar.tag || `PILLAR 0${index + 1}` }}</span>
-                      <span class="text-blue-400">⚡ TENET</span>
-                    </div>
-                    <h4 class="font-serif text-sm font-medium text-ink group-hover:text-ink/90 transition-colors">{{ pillar.title }}</h4>
-                    <p class="text-xs text-ink-secondary leading-relaxed font-sans font-light">
-                      {{ pillar.description }}
-                    </p>
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -279,17 +261,17 @@
               </div>
             </div>
 
-            <!-- ── Licenses & Certifications ─────────────────────────── -->
+            <!-- ── Courses & Certificates ─────────────────────────────── -->
             <div v-if="licensesCertifications.length" class="space-y-6">
               <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
                 <div class="space-y-1">
                   <span class="eyebrow-tag">
                     <span class="status-dot"></span>
-                    Accreditations
+                    Continuous Learning
                   </span>
-                  <h2 class="text-2xl sm:text-4xl font-serif font-light text-ink">Licenses &amp; Certifications</h2>
+                  <h2 class="text-2xl sm:text-4xl font-serif font-light text-ink">Courses &amp; Certificates</h2>
                 </div>
-                <span class="text-[10px] font-mono text-ink-tertiary uppercase tracking-wider">Verified Credentials</span>
+                <span class="text-[10px] font-mono text-ink-tertiary uppercase tracking-wider">Course Certificates</span>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -313,7 +295,7 @@
                       rel="noopener noreferrer"
                       class="inline-flex items-center gap-1.5 text-xs font-mono text-ink font-medium hover:underline pt-2 group self-start"
                     >
-                      <span>Verify Credential</span>
+                      <span>View Certificate</span>
                       <span class="group-hover:translate-x-0.5 group-hover:-translate-y-px transition-transform">↗</span>
                     </a>
                   </div>
@@ -357,19 +339,6 @@ const publicSocialLinks = computed(() => getPublicSocialLinks(about.value))
 const sortedExperiences = computed(() => sortChronologyDescending(about.value?.experience || []))
 const sortedEducation = computed(() => sortChronologyDescending(about.value?.education || []))
 const licensesCertifications = computed(() => about.value?.licensesCertifications || [])
-
-const defaultFallbackPillars = [
-  { tag: 'PILLAR 01 · ⚡ TYPE SAFETY', title: 'Contract-First Systems', description: 'End-to-end typing from database schemas to client state, preventing runtime mismatches and contract drift.' },
-  { tag: 'PILLAR 02 · ⚡ 60FPS UI', title: 'Sub-100ms Interactions', description: 'GPU-composited transforms, lightweight reactive trees, and optimized asset delivery for tactile micro-interactions.' },
-  { tag: 'PILLAR 03 · ⚡ RESILIENCE', title: 'Fault-Tolerant Seams', description: 'Graceful API degradation, robust fallbacks, and automated seam tests protecting critical system boundaries.' },
-]
-
-const displayPillars = computed(() => {
-  if (Array.isArray(about.value?.pillars) && about.value.pillars.length > 0) {
-    return about.value.pillars
-  }
-  return defaultFallbackPillars
-})
 
 function sanitizeHtml(html: string): string {
   return sanitizeRichContent(html)

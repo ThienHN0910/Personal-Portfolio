@@ -23,6 +23,32 @@
               Open to Fresher / Junior Full-Stack Developer roles, freelance web projects, or technical collaboration. Send a direct message below.
             </p>
           </div>
+
+          <div class="pt-4 border-t border-stroke flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono text-ink-secondary">
+            <div v-for="item in contactItems" :key="item.label" class="flex items-center gap-1.5">
+              <span class="text-ink-tertiary">{{ item.label }}:</span>
+              <a v-if="item.href" :href="item.href" class="text-ink hover:underline">{{ item.value }}</a>
+              <span v-else class="text-ink">{{ item.value }}</span>
+            </div>
+            <div v-if="canRevealPhone" class="flex items-center gap-2">
+              <span class="text-ink-tertiary">Phone:</span>
+              <a
+                v-if="revealedPhone"
+                :href="`tel:${revealedPhone.replace(/\s+/g, '')}`"
+                class="text-ink hover:underline"
+              >
+                {{ revealedPhone }}
+              </a>
+              <button
+                v-else
+                type="button"
+                class="px-2.5 py-0.5 rounded bg-bone border border-stroke text-[11px] text-ink-secondary hover:text-ink hover:border-ink/30 transition-colors active:scale-95"
+                @click="handleRevealPhone"
+              >
+                Reveal phone
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -122,13 +148,14 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref, nextTick } from 'vue'
+import { computed, onMounted, reactive, ref, nextTick } from 'vue'
 
 import { useAboutStore } from '@/stores/about'
 import { useContactStore } from '@/stores/contact'
 import { useHomeStore } from '@/stores/home'
 import { useMagnetic } from '@/composables/useMagnetic'
 import { useScrollReveal } from '@/composables/useScrollReveal'
+import { getFooterContactItems, hasProtectedPhone, revealProtectedPhone } from '@/utils/aboutPresentation'
 import { applySeo } from '@/utils/seo'
 import { getContactSeoMeta } from '@/utils/seoPriority'
 
@@ -139,6 +166,14 @@ const { reveal } = useScrollReveal()
 const { handleMagneticMove, handleMagneticLeave } = useMagnetic()
 const headerCardRef = ref<HTMLElement | null>(null)
 const formCardRef = ref<HTMLElement | null>(null)
+const about = computed(() => aboutStore.aboutData)
+const contactItems = computed(() => getFooterContactItems(about.value))
+const canRevealPhone = computed(() => hasProtectedPhone(about.value))
+const revealedPhone = ref('')
+
+function handleRevealPhone(): void {
+  revealedPhone.value = revealProtectedPhone(about.value)
+}
 
 const form = reactive({
   name: '',

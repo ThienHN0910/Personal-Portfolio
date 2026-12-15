@@ -64,6 +64,14 @@ _Avoid_: Email-only alert, Polling inbox
 Completely autonomous Case Studies containing self-contained architectural dossiers without relying on external Article foreign keys (`relatedBlogId`).
 _Avoid_: Linked blog post, Project companion post
 
+**Tiered Case Study Showcase**:
+Two-tier portfolio presentation separating **Flagship Case Studies** (deep-dive multi-month production systems in the asymmetric bento grid) from **Labs & Experiments** (compact 2-column archive of focused prototypes, bots, and MVPs) while preserving stable `/projects/:slug` routes.
+_Avoid_: Flat unranked project dump
+
+**Protected Contact Disclosure**:
+Anti-scraping contact pattern that omits plaintext phone numbers from public frontend bundles, prerendered HTML snapshots, and unauthenticated API payloads, exposing a reversed-Base64 `phoneEncoded` field decoded only on explicit user click (`Reveal phone`).
+_Avoid_: Hardcoded plaintext PII in client bundles
+
 **Unified Design-System AI Synthesis Pipeline**:
 A single master AI prompt pipeline that automatically transforms raw context, markdown notes, or drafts into publication-grade editorial HTML adhering strictly to the Semantic Class Catalog and 12-column CSS Grid layout rules without requiring manual template selection.
 _Avoid_: Multi-template dropdown selector, Unconstrained HTML dump, Ad-hoc inline styling
