@@ -4,6 +4,8 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import fs from 'node:fs'
 import path from 'node:path'
 
+import { isAllowedOrigin } from './lib/cors'
+
 import aboutRouter from './routes/about'
 import authRouter from './routes/auth'
 import blogRouter from './routes/blog'
@@ -74,43 +76,12 @@ if (process.env.FRONTEND_URL) {
   }
 }
 
-const VERCEL_PREVIEW_HOST_REGEX = /^(?:thienhn0910|personal-portfolio)(?:-[a-z0-9-]+)?\.vercel\.app$/i
-
-export function isAllowedOrigin(origin: string, allowlist: string[] = allowedOrigins): boolean {
-  const cleanOrigin = origin.trim().replace(/\/$/, '')
-  if (!cleanOrigin) return false
-
-  try {
-    const parsed = new URL(cleanOrigin)
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return false
-    }
-
-    if (allowlist.includes(parsed.origin)) {
-      return true
-    }
-
-    const hostname = parsed.hostname.toLowerCase()
-    if (hostname === 'thienhn.io.vn' || hostname.endsWith('.thienhn.io.vn')) {
-      return true
-    }
-
-    if (parsed.protocol === 'https:' && VERCEL_PREVIEW_HOST_REGEX.test(hostname)) {
-      return true
-    }
-
-    return false
-  } catch {
-    return false
-  }
-}
-
 app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true)
       const cleanOrigin = origin.trim().replace(/\/$/, '')
-      if (isAllowedOrigin(cleanOrigin)) {
+      if (isAllowedOrigin(cleanOrigin, allowedOrigins)) {
         return callback(null, cleanOrigin)
       }
       return callback(null, false)

@@ -127,7 +127,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://thienhn.io.vn/blog/under-the-hood-of-templatep-engineering-an-npxfirst-cli-scaffolder-with-upstream-cli-delegation-and-preflight-checks</loc>
+    <loc>https://thienhn.io.vn/blog/building-template-p-scaffolding-monorepos-with-npx</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

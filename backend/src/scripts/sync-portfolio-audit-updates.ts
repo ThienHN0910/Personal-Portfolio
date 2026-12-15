@@ -227,8 +227,13 @@ async function run(): Promise<void> {
     }
   }
 
-  // 3. Fix Template-P BlogPost terminology (keep slug intact)
-  const templatePBlog = await BlogPost.findOne({ slug: 'building-template-p-scaffolding-monorepos-with-npx' })
+  // 3. Fix Template-P BlogPost terminology (keep original slug intact via updateOne to bypass pre('save'))
+  const originalTemplatePSlug = 'building-template-p-scaffolding-monorepos-with-npx'
+  const renamedTemplatePSlug =
+    'under-the-hood-of-templatep-engineering-an-npxfirst-cli-scaffolder-with-upstream-cli-delegation-and-preflight-checks'
+  const templatePBlog = await BlogPost.findOne({
+    slug: { $in: [originalTemplatePSlug, renamedTemplatePSlug] },
+  })
   if (templatePBlog) {
     const nextTitle =
       'Under the Hood of Template-P: Engineering an npx-First CLI Scaffolder with Upstream CLI Delegation and Preflight Checks'
@@ -239,13 +244,20 @@ async function run(): Promise<void> {
     )
     const nextContent = sanitizeTemplatePContent(templatePBlog.content || '')
 
-    console.log(`[Blog] ${templatePBlog.slug}: updating title, excerpt, tags, content`)
+    console.log(`[Blog] ${templatePBlog.slug} -> ${originalTemplatePSlug}: updating title, excerpt, tags, content`)
     if (!isDryRun) {
-      templatePBlog.title = nextTitle
-      templatePBlog.excerpt = nextExcerpt
-      templatePBlog.tags = nextTags
-      templatePBlog.content = nextContent
-      await templatePBlog.save()
+      await BlogPost.updateOne(
+        { _id: templatePBlog._id },
+        {
+          $set: {
+            slug: originalTemplatePSlug,
+            title: nextTitle,
+            excerpt: nextExcerpt,
+            tags: nextTags,
+            content: nextContent,
+          },
+        },
+      )
     }
   }
 
