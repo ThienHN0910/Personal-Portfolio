@@ -13,7 +13,7 @@
     "seo:prerender": "node ./scripts/prerender-social-pages.mjs"
   },
   "dependencies": {
-    "@ckeditor/ckeditor5-vue": "^6.0.0",
+    "@ckeditor/ckeditor5-vue": "^9.0.1",
     "@vercel/analytics": "^2.0.1",
     "@vueuse/core": "^10.9.0",
     "axios": "^1.6.0",
