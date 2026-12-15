@@ -73,8 +73,8 @@ assert.strictEqual(
   'https://thienhn.io.vn/projects/test',
 )
 assert.strictEqual(
-  rebaseToOrigin('/projects/test', 'https://thienhn0910.vercel.app'),
-  'https://thienhn0910.vercel.app/projects/test',
+  rebaseToOrigin('https://thienhn0910.vercel.app/projects/test', 'https://thienhn.io.vn'),
+  'https://thienhn.io.vn/projects/test',
 )
 assert.strictEqual(
   rebaseToOrigin('https://res.cloudinary.com/demo/image.png', 'https://thienhn.io.vn'),
@@ -193,5 +193,41 @@ const unsafeBootstrap = JSON.stringify({ html: '<script>alert(1)</script>' })
 assert.strictEqual(unsafeBootstrap.includes('</script>'), false)
 console.log('  ✓ Reading time calculation & bootstrap script-tag escaping verified.')
 
-console.log('\n🎉 ALL SEAMS VERIFIED SUCCESSFULLY (7/7 PASS)!')
+// ── Seam 8: Strict CORS Allowlist & Protected Phone Obfuscation ───────
+console.log('\n[Seam 8] Testing CORS Origin Allowlist & Reversed-Base64 Phone Protection...')
+const VERCEL_PREVIEW_HOST_REGEX = /^(?:thienhn0910|personal-portfolio)(?:-[a-z0-9-]+)?\.vercel\.app$/i
+const ALLOWLIST = ['https://thienhn.io.vn', 'https://www.thienhn.io.vn', 'https://thienhn0910.vercel.app']
+
+function isAllowedOrigin(origin) {
+  const cleanOrigin = origin.trim().replace(/\/$/, '')
+  if (!cleanOrigin) return false
+  try {
+    const parsed = new URL(cleanOrigin)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false
+    if (ALLOWLIST.includes(parsed.origin)) return true
+    const hostname = parsed.hostname.toLowerCase()
+    if (hostname === 'thienhn.io.vn' || hostname.endsWith('.thienhn.io.vn')) return true
+    if (parsed.protocol === 'https:' && VERCEL_PREVIEW_HOST_REGEX.test(hostname)) return true
+    return false
+  } catch {
+    return false
+  }
+}
+
+assert.strictEqual(isAllowedOrigin('https://thienhn.io.vn'), true)
+assert.strictEqual(isAllowedOrigin('https://api.thienhn.io.vn'), true)
+assert.strictEqual(isAllowedOrigin('https://thienhn0910-git-feat.vercel.app'), true)
+assert.strictEqual(isAllowedOrigin('https://evil.com'), false)
+assert.strictEqual(isAllowedOrigin('https://evilthienhn.io.vn'), false)
+assert.strictEqual(isAllowedOrigin('https://other-app.vercel.app'), false)
+
+const samplePhone = '+84 000 111 222'
+const encodedPhone = Buffer.from(samplePhone.split('').reverse().join(''), 'utf8').toString('base64')
+assert.strictEqual(encodedPhone.includes('000'), false)
+assert.strictEqual(encodedPhone.includes('111'), false)
+const decodedPhone = Buffer.from(encodedPhone, 'base64').toString('utf8').split('').reverse().join('')
+assert.strictEqual(decodedPhone, samplePhone)
+console.log('  ✓ CORS allowlist & phone anti-scraping obfuscation verified.')
+
+console.log('\n🎉 ALL SEAMS VERIFIED SUCCESSFULLY (8/8 PASS)!')
 

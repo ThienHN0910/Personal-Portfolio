@@ -23,17 +23,16 @@ const DEFAULT_KEYWORDS =
   'Hồ Ngọc Thiện, ThienHN, Ho Ngoc Thien, Fresher Full-Stack Developer, Junior Full-Stack Developer, .NET 8, Vue 3, TypeScript, Node.js, Portfolio'
 
 export function resolveSiteOrigin(): string {
-  // 1. In browser runtime, dynamically adopt the active origin (Host-Aware Self-Referencing Canonical).
-  // This guarantees that https://thienhn.io.vn and https://thienhn0910.vercel.app remain 100% independent,
-  // without cross-domain link rot or broken canonical tags if the custom domain is ever discontinued.
+  // 1. In browser runtime, allow localhost/127.0.0.1 for local dev testing;
+  // all production/preview hosts (including *.vercel.app) pin canonicals to https://thienhn.io.vn.
   if (typeof window !== 'undefined' && window.location?.origin) {
-    const origin = window.location.origin
-    if (origin && origin !== 'null' && !origin.startsWith('file:')) {
+    const { hostname, origin } = window.location
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
       return origin
     }
   }
 
-  // 2. In SSR / build-time / fallback, use configured VITE_SITE_URL or canonical default
+  // 2. Use configured VITE_SITE_URL when set to a non-preview domain
   const configured = import.meta.env.VITE_SITE_URL?.trim()
   if (configured) {
     try {

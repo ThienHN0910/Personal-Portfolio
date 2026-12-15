@@ -12,7 +12,7 @@
             </span>
             <div class="flex items-center gap-2">
               <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-bone border border-stroke text-ink-secondary tabular-nums">
-                {{ totalProjects }} Case Studies Indexed
+                {{ flagshipProjects.length }} Flagship · {{ labProjects.length }} Labs
               </span>
               <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-pastel-amber text-pastel-amber-text uppercase font-medium">
                 Production Ready
@@ -33,8 +33,8 @@
           <!-- Quick Metrics Bar (Dynamic Telemetry) -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-stroke text-xs font-mono">
             <div class="p-3 rounded-lg bg-bone border border-stroke space-y-1">
-              <span class="text-[10px] text-ink-tertiary uppercase">Catalog Total</span>
-              <span class="text-ink text-sm font-medium block tabular-nums">{{ totalProjects }} Case Studies</span>
+              <span class="text-[10px] text-ink-tertiary uppercase">Flagship / Labs</span>
+              <span class="text-ink text-sm font-medium block tabular-nums">{{ flagshipProjects.length }} Flagship · {{ labProjects.length }} Labs</span>
             </div>
             <div class="p-3 rounded-lg bg-bone border border-stroke space-y-1">
               <span class="text-[10px] text-ink-tertiary uppercase">Primary Stack</span>
@@ -127,24 +127,133 @@
 
       <div
         v-else-if="projectsStore.projects.length"
-        ref="projectsGridRef"
-        class="grid grid-cols-1 md:grid-cols-12 gap-7 sm:gap-8"
+        class="space-y-16"
       >
-        <div
-          v-for="(project, index) in projectsStore.projects"
-          :key="project._id"
-          :class="[
-            index % 6 === 0 ? 'col-span-12 xl:col-span-8' :
-            index % 6 === 1 ? 'col-span-12 xl:col-span-4' :
-            index % 6 === 2 ? 'col-span-12 md:col-span-5 xl:col-span-5' :
-            index % 6 === 3 ? 'col-span-12 md:col-span-7 xl:col-span-7' :
-            index % 6 === 4 ? 'col-span-12 xl:col-span-6' :
-                               'col-span-12 xl:col-span-6'
-          ]"
-          data-case-card="true"
-        >
-          <ProjectCard :project="project" :layout="getMasonryLayout(index)" />
-        </div>
+        <!-- Section 1: Flagship Case Studies (Asymmetric Bento Grid) -->
+        <section v-if="flagshipProjects.length" class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+            <div class="space-y-1">
+              <span class="eyebrow-tag">
+                <span class="status-dot"></span>
+                Core Engineering
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-serif font-light text-ink">Flagship Case Studies</h2>
+            </div>
+            <span class="text-[11px] font-mono text-ink-tertiary uppercase tracking-wider tabular-nums">
+              {{ flagshipProjects.length }} Deep-Dive Systems
+            </span>
+          </div>
+
+          <div
+            ref="projectsGridRef"
+            class="grid grid-cols-1 md:grid-cols-12 gap-7 sm:gap-8"
+          >
+            <div
+              v-for="(project, index) in flagshipProjects"
+              :key="project._id"
+              :class="[
+                index % 6 === 0 ? 'col-span-12 xl:col-span-8' :
+                index % 6 === 1 ? 'col-span-12 xl:col-span-4' :
+                index % 6 === 2 ? 'col-span-12 md:col-span-5 xl:col-span-5' :
+                index % 6 === 3 ? 'col-span-12 md:col-span-7 xl:col-span-7' :
+                index % 6 === 4 ? 'col-span-12 xl:col-span-6' :
+                                   'col-span-12 xl:col-span-6'
+              ]"
+              data-case-card="true"
+            >
+              <ProjectCard :project="project" :layout="getMasonryLayout(index)" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Labs & Experiments (Compact 2-Column Archive) -->
+        <section v-if="labProjects.length" class="space-y-6 pt-4 border-t border-stroke">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+            <div class="space-y-1">
+              <span class="eyebrow-tag">
+                <span class="status-dot"></span>
+                Explorations &amp; Builds
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-serif font-light text-ink">Labs &amp; Experiments</h2>
+            </div>
+            <span class="text-[11px] font-mono text-ink-tertiary uppercase tracking-wider tabular-nums">
+              {{ labProjects.length }} Focused Prototypes &amp; Apps
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <article
+              v-for="project in labProjects"
+              :key="project._id"
+              class="editorial-card group"
+            >
+              <div class="editorial-card__inner p-6 flex flex-col justify-between gap-4 h-full">
+                <div class="space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+                    <span class="px-2 py-0.5 rounded-full bg-bone border border-stroke text-ink-secondary">
+                      {{ project.status || 'Completed' }}
+                    </span>
+                    <span v-if="project.duration" class="text-ink-tertiary tabular-nums">
+                      {{ project.duration }}
+                    </span>
+                  </div>
+
+                  <RouterLink
+                    :to="`/projects/${project.slug || project._id}`"
+                    class="block group-hover:text-ink/85 transition-colors"
+                  >
+                    <h3 class="text-lg font-serif font-medium text-ink leading-snug">
+                      {{ project.title }}
+                    </h3>
+                  </RouterLink>
+
+                  <p class="text-xs text-ink-secondary leading-relaxed line-clamp-2 font-sans font-light">
+                    {{ summarizeProject(project.description) }}
+                  </p>
+                </div>
+
+                <div class="pt-3 border-t border-stroke flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span
+                      v-for="tech in (project.technologies || []).slice(0, 4)"
+                      :key="tech"
+                      class="px-2 py-0.5 rounded bg-bone border border-stroke text-[10px] font-mono text-ink-tertiary"
+                    >
+                      {{ tech }}
+                    </span>
+                  </div>
+
+                  <div class="flex items-center gap-3 text-[11px] font-mono shrink-0">
+                    <a
+                      v-if="project.liveUrl"
+                      :href="project.liveUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-ink-secondary hover:text-ink transition-colors"
+                    >
+                      Demo ↗
+                    </a>
+                    <a
+                      v-if="project.githubUrl"
+                      :href="project.githubUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-ink-secondary hover:text-ink transition-colors"
+                    >
+                      Code ↗
+                    </a>
+                    <RouterLink
+                      :to="`/projects/${project.slug || project._id}`"
+                      class="text-ink font-medium hover:underline"
+                    >
+                      Details →
+                    </RouterLink>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
       </div>
 
       <!-- Empty State -->
@@ -185,6 +294,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useAboutStore } from '@/stores/about'
 import { useBlogStore } from '@/stores/blog'
 import { useCategoriesStore } from '@/stores/categories'
@@ -210,6 +320,13 @@ const loadingMore = ref(false)
 // Full catalog size from the API (the list itself only holds the loaded pages).
 const catalogTotal = ref<number | null>(projectsStore.projects.length || null)
 const totalProjects = computed(() => catalogTotal.value ?? projectsStore.projects.length)
+const flagshipProjects = computed(() => projectsStore.projects.filter((p) => Boolean(p.featured)))
+const labProjects = computed(() => projectsStore.projects.filter((p) => !p.featured))
+
+function summarizeProject(raw: string | undefined): string {
+  if (!raw) return ''
+  return raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+}
 const hasMoreProjects = ref(false)
 const currentPage = ref(1)
 const pageSize = 24

@@ -82,6 +82,7 @@ export interface Experience {
 export interface ContactInfo {
   email?: string
   phone?: string
+  phoneEncoded?: string
   location?: string
   website?: string
 }

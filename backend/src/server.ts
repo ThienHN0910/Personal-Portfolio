@@ -32,12 +32,18 @@ if (fs.existsSync(backendEnvPath)) {
 const app = express()
 const port = Number(process.env.PORT || 3000)
 
+app.disable('x-powered-by')
+
 // Disable ETag generation to prevent 304 Not Modified without CORS headers on Vercel Edge
 app.disable('etag')
 app.set('etag', false)
 
-// Always force no-cache on API responses so stale 304s are never returned
+// Global security headers & strict no-cache on API responses
 app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  res.setHeader('X-Frame-Options', 'DENY')
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
   res.setHeader('Pragma', 'no-cache')
   res.setHeader('Expires', '0')
@@ -46,6 +52,7 @@ app.use((_req, res, next) => {
 
 const allowedOrigins = [
   'https://thienhn.io.vn',
+  'https://www.thienhn.io.vn',
   'https://thienhn0910.vercel.app',
   'http://localhost:5173',
   'http://localhost:3000',
@@ -67,19 +74,46 @@ if (process.env.FRONTEND_URL) {
   }
 }
 
+const VERCEL_PREVIEW_HOST_REGEX = /^(?:thienhn0910|personal-portfolio)(?:-[a-z0-9-]+)?\.vercel\.app$/i
+
+export function isAllowedOrigin(origin: string, allowlist: string[] = allowedOrigins): boolean {
+  const cleanOrigin = origin.trim().replace(/\/$/, '')
+  if (!cleanOrigin) return false
+
+  try {
+    const parsed = new URL(cleanOrigin)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return false
+    }
+
+    if (allowlist.includes(parsed.origin)) {
+      return true
+    }
+
+    const hostname = parsed.hostname.toLowerCase()
+    if (hostname === 'thienhn.io.vn' || hostname.endsWith('.thienhn.io.vn')) {
+      return true
+    }
+
+    if (parsed.protocol === 'https:' && VERCEL_PREVIEW_HOST_REGEX.test(hostname)) {
+      return true
+    }
+
+    return false
+  } catch {
+    return false
+  }
+}
+
 app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true)
       const cleanOrigin = origin.trim().replace(/\/$/, '')
-      if (
-        allowedOrigins.includes(cleanOrigin) ||
-        cleanOrigin.endsWith('.vercel.app') ||
-        cleanOrigin.endsWith('thienhn.io.vn')
-      ) {
+      if (isAllowedOrigin(cleanOrigin)) {
         return callback(null, cleanOrigin)
       }
-      return callback(null, cleanOrigin)
+      return callback(null, false)
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

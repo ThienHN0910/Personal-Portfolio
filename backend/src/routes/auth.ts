@@ -1,8 +1,10 @@
+import crypto from 'node:crypto'
 import { Router, type Request } from 'express'
 
 import { generateToken } from '../lib/auth'
 
 const router = Router()
+const OAUTH_STATE_COOKIE = 'oauth_state'
 
 interface GoogleTokenResponse {
   access_token: string
@@ -52,6 +54,42 @@ function getFrontendBaseUrl(): string {
   return 'http://localhost:5173'
 }
 
+function getCookieValue(cookieHeader: string | undefined, name: string): string | null {
+  if (!cookieHeader) return null
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=')
+    if (idx === -1) continue
+    const key = part.slice(0, idx).trim()
+    if (key === name) {
+      return decodeURIComponent(part.slice(idx + 1).trim())
+    }
+  }
+  return null
+}
+
+function isSecureCookieContext(apiBaseUrl: string): boolean {
+  return process.env.NODE_ENV === 'production' || apiBaseUrl.startsWith('https://')
+}
+
+function buildOAuthStateCookie(value: string, maxAgeSeconds: number, secure: boolean): string {
+  const parts = [
+    `${OAUTH_STATE_COOKIE}=${encodeURIComponent(value)}`,
+    'HttpOnly',
+    'SameSite=Lax',
+    'Path=/api/auth',
+    `Max-Age=${maxAgeSeconds}`,
+  ]
+  if (secure) parts.push('Secure')
+  return parts.join('; ')
+}
+
+function statesMatch(expected: string, actual: string): boolean {
+  const a = Buffer.from(expected, 'utf8')
+  const b = Buffer.from(actual, 'utf8')
+  if (a.length !== b.length) return false
+  return crypto.timingSafeEqual(a, b)
+}
+
 router.get('/google', (req, res) => {
   const googleClientId = process.env.GOOGLE_CLIENT_ID
 
@@ -61,6 +99,9 @@ router.get('/google', (req, res) => {
 
   const apiBaseUrl = getApiBaseUrl(req)
   const redirectUri = `${apiBaseUrl}/api/auth/callback`
+  const state = crypto.randomBytes(32).toString('hex')
+
+  res.setHeader('Set-Cookie', buildOAuthStateCookie(state, 300, isSecureCookieContext(apiBaseUrl)))
 
   const params = new URLSearchParams({
     client_id: googleClientId,
@@ -69,6 +110,7 @@ router.get('/google', (req, res) => {
     scope: 'openid email profile',
     access_type: 'offline',
     prompt: 'consent',
+    state,
   })
 
   return res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`)
@@ -76,11 +118,20 @@ router.get('/google', (req, res) => {
 
 router.get('/callback', async (req, res) => {
   const frontendBaseUrl = getFrontendBaseUrl()
+  const apiBaseUrl = getApiBaseUrl(req)
   const code = req.query.code
   const error = req.query.error
+  const queryState = req.query.state
+  const cookieState = getCookieValue(req.headers.cookie, OAUTH_STATE_COOKIE)
+
+  res.setHeader('Set-Cookie', buildOAuthStateCookie('', 0, isSecureCookieContext(apiBaseUrl)))
 
   if (typeof error === 'string') {
     return res.redirect(`${frontendBaseUrl}/auth/callback?error=${encodeURIComponent(error)}`)
+  }
+
+  if (typeof queryState !== 'string' || !cookieState || !statesMatch(cookieState, queryState)) {
+    return res.redirect(`${frontendBaseUrl}/auth/callback?error=invalid_oauth_state`)
   }
 
   if (!code || typeof code !== 'string') {
@@ -94,7 +145,6 @@ router.get('/callback', async (req, res) => {
     return res.redirect(`${frontendBaseUrl}/auth/callback?error=google_oauth_not_configured`)
   }
 
-  const apiBaseUrl = getApiBaseUrl(req)
   const redirectUri = `${apiBaseUrl}/api/auth/callback`
 
   try {
@@ -139,7 +189,7 @@ router.get('/callback', async (req, res) => {
       role: 'admin',
     })
 
-    return res.redirect(`${frontendBaseUrl}/auth/callback?token=${encodeURIComponent(token)}`)
+    return res.redirect(`${frontendBaseUrl}/auth/callback#token=${encodeURIComponent(token)}`)
   } catch {
     return res.redirect(`${frontendBaseUrl}/auth/callback?error=auth_failed`)
   }
