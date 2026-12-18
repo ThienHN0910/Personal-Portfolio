@@ -15,7 +15,7 @@
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.0",
-    "mongoose": "^8.3.0",
+    "mongoose": "^9.13.4",
     "personal-portfolio-workspace": "file:.."
   },
   "devDependencies": {
