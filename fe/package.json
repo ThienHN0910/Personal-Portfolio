@@ -15,7 +15,7 @@
   "dependencies": {
     "@ckeditor/ckeditor5-vue": "^6.0.0",
     "@vercel/analytics": "^2.0.1",
-    "@vueuse/core": "^10.9.0",
+    "@vueuse/core": "^15.1.0",
     "axios": "^1.6.0",
     "ckeditor5": "^42.0.2",
     "dompurify": "^3.3.3",
